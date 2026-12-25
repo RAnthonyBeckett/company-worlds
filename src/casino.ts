@@ -4,7 +4,7 @@ import { order, earn, spend, cr, shipOf, planetOf, stationOf, idle, alert, point
 import { distances } from './map.ts';
 import { has } from './station.ts';
 import { shortOf } from './missions.ts';
-import { covers, crapsBet, dice, baccarat, bacPays, face, bjDeal, bjMay, bjPlay, bjPays, total, bac } from './games.ts';
+import { orbitFly, orbitBack, orbitTimes, covers, crapsBet, dice, baccarat, bacPays, face, bjDeal, bjMay, bjPlay, bjPays, total, bac } from './games.ts';
 
 const T = (w: World) => w.D.t.casino;
 /** Null when this player can go in; otherwise why not. From min_level on, everybody can, from anywhere. Before that it takes a door. */
@@ -12,7 +12,7 @@ export function noDoor(w: World, me: Rec): string | null {
   if (level(w, me) >= T(w).min_level) return null; const p = planetOf(w, me), s = stationOf(w, me), sh = shipOf(w, me), good = (x: Rec | undefined) => !!x && (!!x.casino || (x.modules ? has(x, 'casino_link') : (x.tier ?? 0) >= T(w).min_tier));
   if (me.seat === 'planet') return good(p) ? null : `Opens at level ${T(w).min_level}`; if (me.seat === 'station') return good(s) ? null : `Opens at level ${T(w).min_level}`; return sh?.docked && good(w.get('station', sh.docked) ?? w.get('planet', sh.docked)) ? null : `Opens at level ${T(w).min_level}, or dock somewhere with a casino door`;
 }
-const inside = (w: World, me: Rec) => { const no = noDoor(w, me); if (no) refuse(no + '.'); };
+export const inside = (w: World, me: Rec) => { const no = noDoor(w, me); if (no) refuse(no + '.'); };
 export const tableOf = (w: World, me: Rec): Rec | undefined => w.find('table', t => t.seats.includes(me.id));
 const say = (t: Rec, text: string) => { t.log.unshift(text); t.log.length = Math.min(t.log.length, 14); };
 const game = (w: World, t: Rec): Rec => w.D.row('casino', t.game);
@@ -29,8 +29,8 @@ function up(w: World, me: Rec) {
 order('stand_up', (w, me) => { up(w, me); return { msg: 'You leave the table.', open: 'casino', q: {} }; });
 const stakeOf = (w: World, me: Rec, n: any) => { const S = T(w).stake, v = Math.round(Number(n)), max = S.max_per_level * w.D.t.levels.rows.filter((r: any) => me.xp >= r.xp).length; if (!(v >= S.min)) refuse(`The least you can stake is ${cr(S.min)}.`); if (v > max) refuse(`The most you can stake at your level is ${cr(max)}.`); return v; };
 order('bet', (w, me, a) => {
-  inside(w, me); const t = tableOf(w, me) ?? refuse('Sit down first.'), g = game(w, t), b = g.bets.find((b: any) => b.id === a.bet) ?? refuse('This table does not take that bet.'); if (g.kind === 'blackjack') refuse('Press Deal instead.'); const n = b.choose ? Math.round(Number(a.number)) : undefined; if (b.choose && !(n! >= 0 && n! <= 36)) refuse('Pick a number from 0 to 36.'); const L = myBets(t, me.id); if (L.length >= 10) refuse('Ten bets is enough for one round.'); if (b.line && t.point) refuse('Line bets go down before the first roll. Wait for the next one.');
-  const s = stakeOf(w, me, a.stake); spend(w, me, s, `Casino: ${g.name}`); L.push({ bet: b.id, stake: s, n, state: {} }); return `${cr(s)} on ${b.name.toLowerCase()}${b.choose ? ` ${n}` : ''}.`;
+  inside(w, me); const t = tableOf(w, me) ?? refuse('Sit down first.'), g = game(w, t), b = g.bets.find((b: any) => b.id === a.bet) ?? refuse('This table does not take that bet.'); if (g.kind === 'blackjack') refuse('Press Deal instead.'); const n = b.choose ? Math.round(Number(a.number)) : undefined; if (b.choose && (g.kind === 'orbit' ? !g.pockets.some((x: any) => x.ring && x.id === n) : !(n! >= 0 && n! <= 36))) refuse(g.kind === 'orbit' ? 'Pick a place in the system.' : 'Pick a number from 0 to 36.'); const L = myBets(t, me.id); if (L.length >= 10) refuse('Ten bets is enough for one round.'); if (b.line && t.point) refuse('Line bets go down before the first roll. Wait for the next one.');
+  const s = stakeOf(w, me, a.stake); spend(w, me, s, `Casino: ${g.name}`); L.push({ bet: b.id, stake: s, n, state: {} }); return `${cr(s)} on ${b.name.toLowerCase()}${b.choose ? ` ${g.kind === 'orbit' ? g.pockets.find((x: any) => x.id === n).name : n}` : ''}.`;
 });
 order('unbet', (w, me) => { const t = tableOf(w, me) ?? refuse('You are not at a table.'), L = myBets(t, me.id), back = L.filter(b => !b.state?.point); if (!back.length) refuse('There is nothing you can take back.'); for (const b of back) earn(w, me, b.stake, 'Casino stake taken back'); t.bets[me.id] = L.filter(b => b.state?.point); return 'Your chips are back in your pocket.'; });
 /** Pressing the button. Alone it happens at once; with company, when everybody is ready or the time runs out. */
@@ -40,6 +40,7 @@ function round(w: World, t: Rec): boolean { const waiting = t.seats.filter((id: 
 function play(w: World, t: Rec) {
   const g = game(w, t), r = () => w.rand(); let ends: (bet: Rec, b: any) => number | null, what = ''; t.ready = [];
   if (g.kind === 'roulette') { const n = Math.floor(r() * 37); what = `${n}, ${n === 0 ? 'green' : g.red.includes(n) ? 'red' : 'black'}`; t.last = { text: `The ball lands on ${what}.` }; ends = (bet, b) => (covers(g, bet, b.n, n) ? 1 + bet.pays : 0); }
+  else if (g.kind === 'orbit') { const path = orbitFly(g, r), end = path.at(-1)!, slings = path.length - 1; t.last = { n: (t.last?.n ?? 0) + 1, path: path.map(x => x.id), times: orbitTimes(g, slings), text: `${slings ? `The slingshot, ${slings > 1 ? `${slings} times over, ` : ''}then ` : ''}${end.kind === 'hole' ? `${slings ? 'the' : 'The'} black hole. The comet is not coming back.` : `${slings ? 'the' : 'The'} comet comes to rest at ${end.name}, ring ${end.ring}, a ${end.kind} lit by the ${end.star} star.`}${slings ? ` Winnings times ${orbitTimes(g, slings)}.` : ''}` }; ends = (bet, b) => orbitBack(g, bet, b.n, end, slings); }
   else if (g.kind === 'craps') { const [a, b2] = dice(r), was = t.point; ends = (bet, b) => crapsBet(bet, b.state ??= {}, a, b2); const s = a + b2; if (!was && [4, 5, 6, 8, 9, 10].includes(s)) t.point = s; else if (was && (s === was || s === 7)) t.point = 0; what = `${a} and ${b2}, ${s}`; t.last = { text: `The dice say ${what}.${t.point ? ` The point is ${t.point}.` : was ? ' That ends the round.' : ''}` }; }
   else { const c = baccarat(r, g.decks); what = `${c.winner} wins, ${bac(c.player)} to ${bac(c.banker)}`; t.last = { text: `${c.winner === 'tie' ? 'A tie' : `The ${c.winner} wins`}, ${bac(c.player)} against ${bac(c.banker)}.`, hands: [{ name: 'Player', cards: c.player.map(face), note: `${bac(c.player)}` }, { name: 'Banker', cards: c.banker.map(face), note: `${bac(c.banker)}` }] }; ends = bet => bacPays(bet, c.winner); }
   say(t, t.last.text); t.last.won = {}; for (const id of [...t.seats]) { const me = w.get('player', id), L = t.bets[id] ?? []; if (!me || !L.length) continue; let back = 0, stake = 0; const stay: any[] = []; for (const b of L) { const x = ends(g.bets.find((q: any) => q.id === b.bet), b); if (x === null) stay.push(b); else { back += Math.floor(b.stake * x + 1e-6); stake += b.stake; } } t.bets[id] = stay; if (stake) tally(w, t, me, stake, back); }

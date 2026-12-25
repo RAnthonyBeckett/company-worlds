@@ -4,7 +4,7 @@
 *Everything has an owner*
 <!-- /name -->
 
-**Version 0.1a, the first alpha.** It is playable and unfinished. There is no sound yet, a few picture slots still show cards, and it has not been tested by a group of people over a long time.
+**Version 0.1a, the first alpha.** It is playable and unfinished. A few picture slots still show cards, and it has not been tested by a group of people over a long time.
 
 This is a strategy game played in a web browser. One person runs the universe on their computer. Everybody else joins with a browser and installs nothing.
 

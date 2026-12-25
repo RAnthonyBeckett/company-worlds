@@ -1,0 +1,46 @@
+{
+ "boards": { "slots": 3, "least_per_day": 400, "most_days": 14, "slogan_length": 80 },
+ "notice": { "per_line": 120, "line_length": 60, "most_lines": 4, "hours": 24, "most_each": 3 },
+ "telegram": { "price": 150, "per_day": 5, "keep_days": 7 },
+ "quote_length": 120,
+ "fillers": [
+  { "name": "Krag Heavy Works, Repairs", "slogan": "We have seen worse. Not often." },
+  { "name": "Second Hand Air", "slogan": "Breathed once, by careful owners." },
+  { "name": "Orbis Freight", "slogan": "Your cargo arrives. Ask us about when." },
+  { "name": "Helix Combine", "slogan": "Take two. If you glow, take one." },
+  { "name": "The Quiet Moon Hotel", "slogan": "Quiet, because nobody comes." },
+  { "name": "Brackwater Soup Concern", "slogan": "Grey is a flavour." },
+  { "name": "Tern & Vale Used Escape Pods", "slogan": "One previous owner. He got out fine." },
+  { "name": "Ostler Navigation School", "slogan": "Most of our pupils come back." },
+  { "name": "Low Orbit Dental", "slogan": "The drill is louder down there." },
+  { "name": "Tallow Bank", "slogan": "Your money is somewhere." }
+ ],
+ "crimes": [
+  { "stat": "raids", "least": 1, "text": "For {n} raids on people who were using those things." },
+  { "stat": "robbed", "least": 1, "text": "For relieving {n} ships of cargo they had plans for." },
+  { "stat": "kills", "least": 1, "text": "For {n} ships that are now several smaller ships." },
+  { "stat": "", "least": 0, "text": "Nobody will say what for. Somebody paid anyway." }
+ ],
+ "records": [
+  { "id": "win", "name": "Biggest casino win", "unit": "cr", "told_from": 1000, "news": "{name} wins {n} in one go, the most anybody has taken off the casino. The casino is looking into it." },
+  { "id": "loss", "name": "Biggest casino loss", "unit": "cr", "told_from": 1000, "news": "{name} loses {n} in one go, a new record. The casino sends a fruit basket." },
+  { "id": "trade", "name": "Best single trade", "unit": "cr", "told_from": 1000, "news": "{name} makes {n} on one sale, the best trade on record. The buyer has not been told." },
+  { "id": "trip", "name": "Longest trip", "unit": "jumps", "told_from": 5, "news": "{name} flies {n} without turning back, the longest trip on record. Nobody asked why." },
+  { "id": "wanted", "name": "Most wanted", "unit": "cr", "told_from": 500, "news": "There is {n} on the head of {name}, the highest price so far. Their mother is proud." },
+  { "id": "robbed", "name": "Ships robbed", "unit": "ships", "told_from": 3, "count": true, "news": "{name} has now robbed {n}, more than anybody else. Hide the good spoons." },
+  { "id": "salvage", "name": "Best salvage", "unit": "cr", "told_from": 1000, "news": "{name} strips {n} out of one wreck, the best salvage on record. The wreck did not object." }
+ ],
+ "songs": [
+  { "kind": "love", "text": "Oh {to}, my {to}, the stars are all bright. I think of your cargo hold most of the night." },
+  { "kind": "love", "text": "Roses are red and reactors are blue. My docking clamps open for nobody but you." },
+  { "kind": "love", "text": "The moon has its craters, the sun has its glare. {to} has a face, and I do not much care." },
+  { "kind": "insult", "text": "Here is to {to}, who flies like a brick. We watched you park once and it made us all sick." },
+  { "kind": "insult", "text": "{to}, dear {to}, your ship is a wreck. There is soup in the engine and mould on the deck." },
+  { "kind": "insult", "text": "Some captains are clever and some captains are bold. {to} bought ore high, and that is what sold." },
+  { "kind": "praise", "text": "Hooray for old {to}, the pride of the fleet. You have both of your arms and the right count of feet." },
+  { "kind": "praise", "text": "Well done, dear {to}, you got through the week. The hull only dents and the pipes only leak." },
+  { "kind": "threat", "text": "Sleep tightly, dear {to}, and lock every door. There were four of your missiles. Now count them. There are more." },
+  { "kind": "threat", "text": "Tick tock, little {to}, the airlock is thin. We knocked very nicely. Do let us come in." }
+ ],
+ "song_kinds": [["love", "A love song"], ["insult", "An insult"], ["praise", "Praise, of a sort"], ["threat", "A threat, politely"]]
+}

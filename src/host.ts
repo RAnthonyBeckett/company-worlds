@@ -9,6 +9,9 @@ import type { Art } from './art.ts';
 import type { HostDesk } from './http.ts';
 
 export const hostNotes: ((w: World) => { title: string; text?: string; rows: any[][]; head: string[] })[] = [];
+/** Things players have put up for everybody to read, with who put them there, and buttons that live in other files. */
+export const hostAds: ((w: World) => { id: string | null; kind: string; who: string; text: string }[])[] = [];
+export const hostActs = new Map<string, (w: World, a: any) => string>();
 export function hostDesk(w: World, art: Art, S: any, where: (p: string) => string): HostDesk {
   const dir = join(dirname(where(S.save_file)), 'backups'), stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
   const saves = () => (existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.db')).sort().reverse() : []);
@@ -17,7 +20,7 @@ export function hostDesk(w: World, art: Art, S: any, where: (p: string) => strin
       universe: { name: w.U.name, size: w.U.size, points: w.U.points, started: w.U.created_at, now: w.now(), paused: !!w.U.paused_at, code: w.U.code },
       players: w.where('player', p => !p.removed).map(p => ({ id: p.id, name: p.name, role: p.role, seen: p.last_seen, credits: p.credits, pic: pictureUrl(w, p.picture) })), companies: w.all('company').map(c => ({ id: c.id, name: c.name, pic: pictureUrl(w, c.picture) })), backups: saves().map(f => ({ file: f, size: statSync(join(dir, f)).size })),
       population: w.D.t.host.population.map((r: any) => ({ ...r, value: w.D.numberAt(r.path) })), traffic: w.D.t.factions.npc_ships.map((k: any) => [k.name, traffic(w).filter(s => s.npc === k.id).length]), worlds: w.where('planet', p => p.status === 'npc').length,
-      numbers: w.D.numberPaths().map(p => ({ path: p, value: w.D.numberAt(p) })), errors: w.U.errors ?? [], art: art.list().map(x => ({ ...art.slot(x.r), filled: x.filled, notes: x.notes })), notes: hostNotes.map(f => f(w)), sizes: Object.keys(w.D.rules.map.sizes),
+      numbers: w.D.numberPaths().map(p => ({ path: p, value: w.D.numberAt(p) })), errors: w.U.errors ?? [], art: art.list().map(x => ({ ...art.slot(x.r), filled: x.filled, notes: x.notes })), notes: hostNotes.map(f => f(w)), ads: hostAds.flatMap(f => f(w)), sizes: Object.keys(w.D.rules.map.sizes),
     }),
     act: async (name, a) => {
       if (name === 'pause') { w.tx(() => w.pause()); return 'Paused. No clock runs until you resume.'; }
@@ -32,6 +35,7 @@ export function hostDesk(w: World, art: Art, S: any, where: (p: string) => strin
         if (!w.D.rules.map.sizes[a.size]) refuse('Pick a size.'); const nm = String(a.name ?? '').trim().slice(0, 40); if (nm.length < 2) refuse('Give the universe a name.');
         const f = `${stamp()}-before-new.db`; await w.backupTo(join(dir, f)); w.startOver(); createUniverse(w, { name: nm, size: a.size, expected_players: Number(a.players) || undefined }); return `A new universe is running. The old one is in ${f}.`;
       }
+      const more = hostActs.get(name); if (more) return w.tx(() => more(w, a));
       return refuse('The host panel has no such button.');
     },
   };

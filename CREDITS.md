@@ -57,6 +57,10 @@ Still pictures and one clip made from these models and maps. They were lit, colo
 - CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 - Fab Standard License: https://www.fab.com/eula. You may play with these pictures as part of the game. Get the original from its maker for any other use.
 
+## Music and sound
+
+Every sound and every recording was made for this game by a script. The tunes are in the public domain: The Entertainer by Scott Joplin (1902), Gymnopédie No. 1 by Erik Satie (1888) and the galop from William Tell by Gioachino Rossini (1829).
+
 ## Original art
 
 The other planets, their fly-overs, the star system clip, the station commander's home clip (its passing ships are from the table above), the jump clips and everything on the build screens (the station, its parts, the buildings and the gear, in `art/build`) were made for this game. They may be shared as part of the game. Ask before using them elsewhere.

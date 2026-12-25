@@ -1,0 +1,84 @@
+{
+  "_help": "The back room of the casino: a black market auction. Times are host time. door: any one of these gets a player past the doorman. bidders: purse is what they can spend in one sale, taste is how much they like each kind (1 is normal), nose means they never touch a Republic trap. crates.table: weight is how often; credits and goods are shares of the size's worth. sting: chance is per sale.",
+  "every_hours": 2, "open_minutes": 30, "bidding_minutes": 6, "extend_seconds": 60, "extend_max_minutes": 10,
+  "house_lots": 6, "house_lots_least": 2, "lots_max": 12, "lots_per_player": 3,
+  "house_cut": 0.1, "step_share": 0.05, "step_least": 10, "house_buys_at": 0.25,
+  "door": { "alignment": -100, "visits": 5, "staked": 5000, "drinks": 3, "drink_price": 150, "bribe_price": 250 },
+  "worth": { "goods": 0.6, "hot": 0.5, "gear": 0.65, "crate": 0.7, "noise": [0.75, 1.15] },
+  "start": { "hot": 0.35, "gear": 0.45, "crate": 0.6 },
+  "sting": { "chance": 0.25, "fine_share": 0.5, "fine_least": 250, "wanted_hours": 6, "wanted_chance": 0.5,
+    "tells": [
+      "The seller has very clean boots.",
+      "The serial numbers are in order. All of them.",
+      "Comes with a receipt, which nobody asked for.",
+      "The seller asks everybody to speak clearly, and towards his collar.",
+      "One corner of a Republic inventory sticker is still on the box."
+    ],
+    "news": [
+      "Republic agents picked up {name} in a casino back room, holding {lot}. The goods are evidence now.",
+      "{name} bought {lot} from a man who turned out to be a sergeant."
+    ] },
+  "doorman": {
+    "name": "Ferrous",
+    "refuse": [
+      "\"Private party. No, you were not invited. No, I did not check.\"",
+      "\"There is no back room. This is a wall I like to stand at.\"",
+      "\"You have an honest face. That is the problem.\""
+    ],
+    "drink": ["He drinks it without looking at you. It counts.", "\"Cheers.\" That is more than most people get.", "He pours it into a plant. The plant has seen a lot."],
+    "gossip": [
+      "\"The regulars pay about half for stolen goods, and a little more for honest ones. Honest ones confuse them.\"",
+      "\"If a crate ticks, that is extra.\"",
+      "\"Orla Finch pays for what she can fly away with. She has never asked where it came from.\"",
+      "\"Read the small print on a lot. Somebody went to the trouble of writing it.\"",
+      "\"Old Marrow has been in this trade for forty years and in prison for none. Watch what he leaves alone.\"",
+      "\"Sealed bids first. Then it gets loud, for people who whisper.\"",
+      "\"The Baroness once paid nine thousand for a box of sand. She says it was the right sand.\""
+    ],
+    "sting": "\"I would not buy {lot}. The man selling it folds his socks.\"",
+    "clean": "\"Nothing smells tonight. Apart from the usual.\""
+  },
+  "bidders": [
+    { "id": "marrow", "name": "Old Marrow", "purse": 9000, "nose": true, "taste": { "goods": 0.9, "hot": 1.1, "gear": 0.8, "crate": 0.6 }, "lines": ["Old Marrow lifts one finger.", "Old Marrow coughs. It was a bid."] },
+    { "id": "finch", "name": "Orla Finch", "purse": 20000, "taste": { "goods": 0.8, "hot": 0.9, "gear": 1.25, "crate": 0.7 }, "lines": ["Orla Finch nods, already bored.", "\"Mine,\" says Orla Finch, to nobody."] },
+    { "id": "baroness", "name": "The Baroness", "purse": 45000, "taste": { "goods": 0.6, "hot": 0.7, "gear": 0.9, "crate": 1.2 }, "lines": ["The Baroness taps her ring on the table.", "The Baroness bids without putting her glass down."] },
+    { "id": "pim", "name": "Pim, for a friend", "purse": 3000, "taste": { "goods": 1.2, "hot": 1.15, "gear": 0.6, "crate": 1.1 }, "lines": ["Pim checks with his friend, who is not here, and bids.", "Pim bids, and looks surprised."] }
+  ],
+  "house": [
+    { "id": "hot", "weight": 6, "kind": "goods", "from": 300, "to": 6000, "texts": [
+      "The owner reported it missing. We found it.", "Fell off a freighter, along with the crew's trust in the captain.", "Slightly used by somebody else.", "Do not ask. We did, and it took all evening.", "The labels have been turned round, for modesty." ] },
+    { "id": "gear", "weight": 3, "kind": "gear", "top_level": 5, "texts": [
+      "Works. We hit it, and it worked harder.", "One careful owner, and one who was not.", "The scorch marks are on the inside. We are told that is normal.", "Removed from a ship that no longer needed it, or anything." ] },
+    { "id": "crate", "weight": 4, "kind": "crate", "texts": [
+      "Nailed shut by somebody who meant it.", "Something moves when you tilt it. Or it is the floor.", "Marked THIS WAY UP on all six sides.", "It has been to more places than you have." ] }
+  ],
+  "crates": {
+    "sizes": [
+      { "id": "small", "name": "Small sealed crate", "worth": 400, "weight": 5 },
+      { "id": "middling", "name": "Middling sealed crate", "worth": 1500, "weight": 3 },
+      { "id": "large", "name": "Large sealed crate", "worth": 5000, "weight": 1 }
+    ],
+    "gear_top_share": 5,
+    "table": [
+      { "id": "sand", "weight": 9, "kind": "junk", "text": "Sand. It is good sand." },
+      { "id": "crate", "weight": 8, "kind": "junk", "text": "A smaller crate. Inside that, a smaller one. You stop at the fourth." },
+      { "id": "forms", "weight": 8, "kind": "junk", "text": "Eleven thousand customs forms, all filled in wrong." },
+      { "id": "shoes", "weight": 8, "kind": "junk", "text": "Left shoes. Somebody else won the right ones." },
+      { "id": "note", "weight": 6, "kind": "junk", "text": "A note that says SORRY, in the auctioneer's writing." },
+      { "id": "goods", "weight": 26, "kind": "goods", "share": [0.4, 1.3], "text": "Packed in straw: {n} {what}. The straw is stolen too." },
+      { "id": "cash", "weight": 14, "kind": "credits", "share": [0.4, 1.8], "text": "{n}, in small notes that would rather not be counted." },
+      { "id": "gear", "weight": 4, "kind": "gear", "text": "Under a false bottom: a {what}. Somebody is still looking for this." },
+      { "id": "curio", "weight": 17, "kind": "curio", "text": "{what}. {about}" }
+    ]
+  },
+  "curios": [
+    { "id": "spoon", "name": "A spoon from the first colony ship", "text": "There were four hundred colonists and one spoon. The logs do not discuss it." },
+    { "id": "medal", "name": "A medal for something classified", "text": "The back says WELL DONE and the rest is filed off." },
+    { "id": "egg", "name": "A stone egg", "text": "Warm in the mornings. Probably a stone." },
+    { "id": "map", "name": "A chart of a sector that is not there", "text": "The handwriting gets worse towards the middle." },
+    { "id": "tooth", "name": "A very large tooth", "text": "Filled twice, by a dentist who did fine work and must have been brave." },
+    { "id": "key", "name": "A key to an airlock", "text": "The tag says DO NOT. The other half of the tag is missing." },
+    { "id": "portrait", "name": "A portrait of the auctioneer", "text": "He would like it back. He will not say why." },
+    { "id": "bell", "name": "A ship's bell with no ship", "text": "It rings a little before bad news, and also at other times." }
+  ]
+}

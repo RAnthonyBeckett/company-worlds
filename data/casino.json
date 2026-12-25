@@ -1,5 +1,5 @@
 {
-  "_help": "Casino tables. kind says which rules run it. Each bet has pays (what a win returns on top of the stake) and edge (the listed house edge, in percent). roulette: numbers, or choose for a single number. craps: once (total: pays), or until {win, lose}, or line. baccarat: side. Edges come from the public odds of the real games; tests check them.",
+  "_help": "Casino tables. kind says which rules run it. Each bet has pays (what a win returns on top of the stake) and edge (the listed house edge, in percent). roulette: numbers, or choose for a single number. orbit: pockets are places; a bet takes rings, a star, a body, or choose; the slingshot sends the comet round again with winnings times sling_times, up to sling_most. craps: once (total: pays), or until {win, lose}, or line. baccarat: side. Edges come from the public odds of the real games; tests check them.",
   "stake": { "min": 10, "max_per_level": 500, "round_seconds": 20, "seats": 8, "idle_minutes": 30 },
   "min_tier": 5, "min_level": 2,
   "rows": [
@@ -9,6 +9,29 @@
       { "id": "low", "name": "1 to 18", "numbers": [1, 18], "pays": 1, "edge": 2.70 }, { "id": "high", "name": "19 to 36", "numbers": [19, 36], "pays": 1, "edge": 2.70 },
       { "id": "dozen1", "name": "First dozen", "numbers": [1, 12], "pays": 2, "edge": 2.70 }, { "id": "dozen2", "name": "Second dozen", "numbers": [13, 24], "pays": 2, "edge": 2.70 }, { "id": "dozen3", "name": "Third dozen", "numbers": [25, 36], "pays": 2, "edge": 2.70 },
       { "id": "number", "name": "One number", "choose": true, "pays": 35, "edge": 2.70 } ] },
+    { "id": "orbit", "name": "Orbit", "kind": "orbit", "button": "Let it go", "text": "Roulette, with a star system for a wheel and a comet for a ball. The house is the black hole.", "sling_times": 2, "sling_most": 8, "pockets": [
+      {"id": 1, "name": "Cinder", "ring": 1, "kind": "planet", "star": "red"}, {"id": 2, "name": "Skillet", "ring": 1, "kind": "planet", "star": "blue"}, {"id": 3, "name": "Ash", "ring": 1, "kind": "moon", "star": "red"}, {"id": 4, "name": "Grit Belt", "ring": 1, "kind": "belt", "star": "blue"},
+      {"id": 5, "name": "Old Hob", "ring": 1, "kind": "planet", "star": "red"}, {"id": 6, "name": "Kiln", "ring": 1, "kind": "planet", "star": "blue"}, {"id": 7, "name": "Spark", "ring": 1, "kind": "moon", "star": "red"}, {"id": 8, "name": "Gravel Belt", "ring": 1, "kind": "belt", "star": "blue"},
+      {"id": 9, "name": "Marl", "ring": 2, "kind": "planet", "star": "blue"}, {"id": 10, "name": "Dunmore", "ring": 2, "kind": "planet", "star": "red"}, {"id": 11, "name": "Pip", "ring": 2, "kind": "moon", "star": "blue"}, {"id": 12, "name": "Rust Belt", "ring": 2, "kind": "belt", "star": "red"},
+      {"id": 13, "name": "Verity", "ring": 2, "kind": "planet", "star": "blue"}, {"id": 14, "name": "Low Tide", "ring": 2, "kind": "planet", "star": "red"}, {"id": 15, "name": "Button", "ring": 2, "kind": "moon", "star": "blue"}, {"id": 16, "name": "Toolbox Belt", "ring": 2, "kind": "belt", "star": "red"},
+      {"id": 17, "name": "Big Agnes", "ring": 3, "kind": "planet", "star": "red"}, {"id": 18, "name": "Humble", "ring": 3, "kind": "planet", "star": "blue"}, {"id": 19, "name": "Crumb", "ring": 3, "kind": "moon", "star": "red"}, {"id": 20, "name": "Ice Belt", "ring": 3, "kind": "belt", "star": "blue"},
+      {"id": 21, "name": "Colossus Minor", "ring": 3, "kind": "planet", "star": "red"}, {"id": 22, "name": "Fog", "ring": 3, "kind": "planet", "star": "blue"}, {"id": 23, "name": "Thimble", "ring": 3, "kind": "moon", "star": "red"}, {"id": 24, "name": "Laundry Belt", "ring": 3, "kind": "belt", "star": "blue"},
+      {"id": 25, "name": "Farthing", "ring": 4, "kind": "planet", "star": "blue"}, {"id": 26, "name": "Cold Comfort", "ring": 4, "kind": "planet", "star": "red"}, {"id": 27, "name": "Speck", "ring": 4, "kind": "moon", "star": "blue"}, {"id": 28, "name": "Far Belt", "ring": 4, "kind": "belt", "star": "red"},
+      {"id": 29, "name": "Last Orders", "ring": 4, "kind": "planet", "star": "blue"}, {"id": 30, "name": "Nowhere Much", "ring": 4, "kind": "planet", "star": "red"}, {"id": 31, "name": "Mote", "ring": 4, "kind": "moon", "star": "blue"}, {"id": 32, "name": "Lost Luggage Belt", "ring": 4, "kind": "belt", "star": "red"},
+      {"id": 33, "name": "the black hole", "kind": "hole"}, {"id": 34, "name": "the black hole", "kind": "hole"}, {"id": 35, "name": "the slingshot", "kind": "sling"} ], "bets": [
+      {"id": "inner", "name": "Inner system, rings 1 and 2", "rings": [1, 2], "pays": 1, "edge": 4.46},
+      {"id": "outer", "name": "Outer system, rings 3 and 4", "rings": [3, 4], "pays": 1, "edge": 4.46},
+      {"id": "red", "name": "Lit by the red star", "star": "red", "pays": 1, "edge": 4.46},
+      {"id": "blue", "name": "Lit by the blue star", "star": "blue", "pays": 1, "edge": 4.46},
+      {"id": "planets", "name": "Any planet", "body": "planet", "pays": 1, "edge": 4.46},
+      {"id": "moons", "name": "Any moon", "body": "moon", "pays": 3, "edge": 3.74},
+      {"id": "belts", "name": "Any belt", "body": "belt", "pays": 3, "edge": 3.74},
+      {"id": "ring1", "name": "Ring 1", "rings": [1], "pays": 3, "edge": 3.74},
+      {"id": "ring2", "name": "Ring 2", "rings": [2], "pays": 3, "edge": 3.74},
+      {"id": "ring3", "name": "Ring 3", "rings": [3], "pays": 3, "edge": 3.74},
+      {"id": "ring4", "name": "Ring 4", "rings": [4], "pays": 3, "edge": 3.74},
+      {"id": "hole", "name": "The black hole", "body": "hole", "pays": 15, "edge": 3.21},
+      {"id": "world", "name": "One place", "choose": true, "pays": 31, "edge": 3.12} ] },
     { "id": "craps", "name": "Craps", "kind": "craps", "button": "Roll", "text": "Two dice, and more opinions than dice.", "bets": [
       { "id": "pass", "name": "Pass line", "line": "pass", "pays": 1, "edge": 1.41, "text": "7 or 11 wins, 2, 3 or 12 loses, then the point before a 7." }, { "id": "dont", "name": "Do not pass", "line": "dont", "pays": 1, "edge": 1.36, "text": "The other way round. 12 is a draw." },
       { "id": "field", "name": "Field", "once": { "2": 2, "3": 1, "4": 1, "9": 1, "10": 1, "11": 1, "12": 2 }, "edge": 5.56 }, { "id": "seven", "name": "Any seven", "once": { "7": 4 }, "edge": 16.67 }, { "id": "craps", "name": "Any craps", "once": { "2": 7, "3": 7, "12": 7 }, "edge": 11.11 }, { "id": "yo", "name": "Eleven", "once": { "11": 15 }, "edge": 11.11 }, { "id": "snake", "name": "Two ones", "once": { "2": 30 }, "edge": 13.89 }, { "id": "boxcars", "name": "Two sixes", "once": { "12": 30 }, "edge": 13.89 },

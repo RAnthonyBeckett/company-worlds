@@ -1,0 +1,40 @@
+{
+  "_help": "Slot machines. reels: how many stops each symbol has on each reel. pays: a line read from the left and what comes back for each credit staked; find names the thing seen. edge: the house edge in percent without the jackpot, checked by a test against every possible stop. jackpot: share of each stake goes in, the house puts in the seed, and one credit staked in one_in_credits wins it on average. Stakes are limited by level like the tables.",
+  "stakes": [50, 100, 250, 500, 1000, 2500, 5000],
+  "jackpot": { "symbol": "moon", "seed": 20000, "share": 0.02, "one_in_credits": 1000000 },
+  "symbols": [
+    {"id":"moon","name":"The Moon, hit","text":"A film from 1902 aimed a shell at it. It has never forgotten."},
+    {"id":"rocket","name":"Serial rocket","text":"Lands every week, always just after the cliff."},
+    {"id":"saucer","name":"Saucer","text":"On strings, if you look closely. Do not look closely."},
+    {"id":"robot","name":"Tin robot","text":"Follows three rules and complains about two of them."},
+    {"id":"raygun","name":"Ray gun","text":"Set to a setting. Nobody remembers which."},
+    {"id":"redshirt","name":"Crewman in red","text":"His name was going to be in the next scene."},
+    {"id":"closet","name":"Blue closet","text":"Bigger inside. The landlord charges for the outside."},
+    {"id":"wheel","name":"Wheel station","text":"Turns for gravity. Also for the look of it."},
+    {"id":"slab","name":"Black slab","text":"It does nothing, very slowly, and everybody gets cleverer."},
+    {"id":"ringed","name":"Ringed planet","text":"The rings are ice. The parking is terrible."},
+    {"id":"telescope","name":"Telescope","text":"Sees the past clearly. Costs the same as seeing the future."},
+    {"id":"teapot","name":"Orbiting teapot","text":"You cannot prove it is not there."},
+    {"id":"towel","name":"Towel","text":"The one thing in the bag that always gets used."},
+    {"id":"whale","name":"Space whale","text":"Nobody knows what it eats. Nobody has volunteered to ask."}
+  ],
+  "finds": [
+    {"id":"first","name":"The One in Red Goes First","text":"He had two lines and a mortgage."},
+    {"id":"inside","name":"Room for One More","text":"They parked the rocket in the closet. There was space left for the robot."},
+    {"id":"service","name":"Take Us to Your Mechanic","text":"They came in peace and left with a service plan."},
+    {"id":"cliff","name":"Next Week","text":"It turns out he jumped out before the crash. He always does."},
+    {"id":"door","name":"The Door Stays Shut","text":"The computer heard you the first time. That is the trouble."},
+    {"id":"tea","name":"The Tea Question","text":"Nobody could prove it was not there. Now somebody has looked."},
+    {"id":"touch","name":"Please Do Not Touch","text":"Black, smooth and patient. Everybody touches it."},
+    {"id":"waltz","name":"Slow Dance","text":"Tea poured in a turning room goes somewhere else."},
+    {"id":"dry","name":"Well Packed","text":"Lost: one planet. Found: one towel, still dry."},
+    {"id":"fall","name":"A Short Flight","text":"The whale had many thoughts on the way down. The teapot had one."},
+    {"id":"brain","name":"Too Clever for This","text":"It has a mind the size of a planet, and they ask it to fetch tea."},
+    {"id":"hold","name":"Whales in the Hold","text":"Two were ordered. Nobody mentioned the water."}
+  ],
+  "rows": [
+    {"id":"serial","name":"Saturday Serial","text":"Three reels, plenty of small prizes, and a cliff at the end of every row.","show":["rocket","robot","saucer"],"reels":[{"rocket":2,"saucer":3,"robot":3,"raygun":4,"closet":3,"redshirt":5},{"rocket":2,"saucer":3,"robot":4,"raygun":3,"closet":3,"redshirt":5},{"rocket":2,"saucer":3,"robot":3,"raygun":4,"closet":4,"redshirt":4}],"pays":[{"line":["rocket","rocket","rocket"],"pays":60},{"line":["closet","closet","closet"],"pays":25},{"line":["saucer","saucer","saucer"],"pays":25},{"line":["robot","robot","robot"],"pays":18},{"line":["raygun","raygun","raygun"],"pays":12},{"line":["redshirt","redshirt","redshirt"],"pays":8},{"line":["rocket","rocket"],"pays":5},{"line":["saucer","saucer"],"pays":4},{"line":["robot","robot"],"pays":3},{"line":["closet","closet"],"pays":3},{"line":["raygun","raygun"],"pays":2},{"line":["redshirt","redshirt"],"pays":1},{"line":["redshirt","raygun","saucer"],"pays":3,"find":"first"},{"line":["closet","rocket","robot"],"pays":4,"find":"inside"},{"line":["saucer","robot","raygun"],"pays":3,"find":"service"},{"line":["rocket","redshirt","raygun"],"pays":3,"find":"cliff"}],"edge":8.12},
+    {"id":"voyage","name":"The Long Voyage","text":"Three reels and a great deal of silence. Pays less often, and more when it does.","show":["wheel","slab","ringed"],"reels":[{"slab":1,"wheel":3,"ringed":4,"telescope":4,"teapot":4,"redshirt":4},{"slab":2,"wheel":3,"ringed":3,"telescope":4,"teapot":4,"redshirt":4},{"slab":2,"wheel":3,"ringed":3,"telescope":4,"teapot":4,"redshirt":4}],"pays":[{"line":["slab","slab","slab"],"pays":100},{"line":["wheel","wheel","wheel"],"pays":40},{"line":["ringed","ringed","ringed"],"pays":30},{"line":["telescope","telescope","telescope"],"pays":18},{"line":["teapot","teapot","teapot"],"pays":14},{"line":["redshirt","redshirt","redshirt"],"pays":8},{"line":["slab","slab"],"pays":10},{"line":["wheel","wheel"],"pays":5},{"line":["ringed","ringed"],"pays":2},{"line":["telescope","telescope"],"pays":1},{"line":["wheel","slab","redshirt"],"pays":3,"find":"door"},{"line":["telescope","teapot","ringed"],"pays":3,"find":"tea"},{"line":["telescope","slab","wheel"],"pays":4,"find":"touch"},{"line":["teapot","wheel","ringed"],"pays":3,"find":"waltz"}],"edge":8.39},
+    {"id":"guide","name":"Mostly Fine","text":"Five reels. The odds are printed on the side in large, friendly letters.","show":["towel","whale","teapot","robot","closet"],"reels":[{"towel":2,"whale":2,"closet":3,"robot":3,"ringed":3,"saucer":3,"teapot":4},{"towel":2,"whale":2,"closet":3,"robot":3,"ringed":3,"saucer":3,"teapot":4},{"towel":2,"whale":2,"closet":3,"robot":3,"ringed":3,"saucer":3,"teapot":4},{"towel":2,"whale":2,"closet":3,"robot":3,"ringed":3,"saucer":3,"teapot":4},{"towel":2,"whale":2,"closet":3,"robot":3,"ringed":3,"saucer":3,"teapot":4}],"pays":[{"line":["towel","towel","towel","towel","towel"],"pays":400},{"line":["towel","towel","towel","towel"],"pays":75},{"line":["towel","towel","towel"],"pays":15},{"line":["whale","whale","whale","whale","whale"],"pays":300},{"line":["whale","whale","whale","whale"],"pays":60},{"line":["whale","whale","whale"],"pays":15},{"line":["closet","closet","closet","closet","closet"],"pays":150},{"line":["closet","closet","closet","closet"],"pays":40},{"line":["closet","closet","closet"],"pays":14},{"line":["robot","robot","robot","robot","robot"],"pays":120},{"line":["robot","robot","robot","robot"],"pays":30},{"line":["robot","robot","robot"],"pays":13},{"line":["ringed","ringed","ringed","ringed","ringed"],"pays":100},{"line":["ringed","ringed","ringed","ringed"],"pays":25},{"line":["ringed","ringed","ringed"],"pays":12},{"line":["saucer","saucer","saucer","saucer","saucer"],"pays":80},{"line":["saucer","saucer","saucer","saucer"],"pays":20},{"line":["saucer","saucer","saucer"],"pays":11},{"line":["teapot","teapot","teapot","teapot","teapot"],"pays":50},{"line":["teapot","teapot","teapot","teapot"],"pays":16},{"line":["teapot","teapot","teapot"],"pays":7},{"line":["towel","towel"],"pays":5},{"line":["whale","whale"],"pays":5},{"line":["closet","closet"],"pays":5},{"line":["robot","robot"],"pays":5},{"line":["ringed","ringed"],"pays":4},{"line":["saucer","saucer"],"pays":4},{"line":["teapot","teapot"],"pays":3},{"line":["towel","closet","saucer"],"pays":4,"find":"dry"},{"line":["whale","teapot","towel"],"pays":4,"find":"fall"},{"line":["robot","ringed","teapot"],"pays":3,"find":"brain"},{"line":["whale","closet","whale"],"pays":4,"find":"hold"}],"edge":7.87}
+  ]
+}

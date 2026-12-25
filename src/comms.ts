@@ -15,8 +15,8 @@ export function channel(w: World, me: Rec, id: string): { id: string; name: stri
   if (k === 'room') { const r = w.get('room', a); if (!r || !r.people.includes(me.id)) refuse('You are not in that room.'); return { id: 'room:' + r!.id, name: r!.name }; } return refuse('There is no such channel.');
 }
 export const messages = (w: World, me: Rec, id: string) => w.read(id, 60).filter(m => !me.muted?.includes(m.by)).reverse().map(m => ({ t: m.t, from: m.from, text: m.text }));
-const clean = (w: World, t: any) => { const s = String(t ?? '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, w.D.rules.chat.max_length); if (!s) refuse('Write something first.'); return s; };
-function slow(w: World, me: Rec) { const t = w.clock(); me.said = (me.said ?? []).filter((x: number) => t - x < MIN); if (me.said.length >= w.D.rules.chat.per_minute) refuse('You are talking faster than anybody can read. Give it a minute.'); me.said.push(t); }
+export const clean = (w: World, t: any) => { const s = String(t ?? '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, w.D.rules.chat.max_length); if (!s) refuse('Write something first.'); return s; };
+export function slow(w: World, me: Rec) { const t = w.clock(); me.said = (me.said ?? []).filter((x: number) => t - x < MIN); if (me.said.length >= w.D.rules.chat.per_minute) refuse('You are talking faster than anybody can read. Give it a minute.'); me.said.push(t); }
 order('say', (w, me, a) => {
   const c = channel(w, me, a.to), text = clean(w, a.text); slow(w, me); w.post(c.id, { by: me.id, from: me.name, text }); if (c.id.startsWith('dm:')) { const o = c.id.split(':').slice(1).find(x => x !== me.id)!; (me.lines ??= []).includes(o) || me.lines.push(o); const O = w.get('player', o)!; (O.lines ??= []).includes(me.id) || O.lines.push(me.id); if (!O.muted?.includes(me.id)) alert(w, o, `${me.name}: ${text.slice(0, 80)}`, { screen: 'comms', q: { tab: 'private', to: me.id }, key: c.id }); }
   if (c.id.startsWith('room:')) for (const p of w.get('room', c.id.slice(5))!.people) if (p !== me.id) alert(w, p, `${me.name} spoke in ${c.name}.`, { screen: 'comms', q: { tab: 'rooms', room: c.id.slice(5) }, key: c.id }); return '';

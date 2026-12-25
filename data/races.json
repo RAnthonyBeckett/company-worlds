@@ -1,0 +1,36 @@
+{
+  "_help": "Ship races. rows are the computer racers: q is what the ship is good at (50 is ordinary, and the four should add up to about 200), plan is how the pilot flies. legs are the kinds of stretch: use says which quality counts, time is how long one takes against the others. edge is the house's share of every bet, in percent. gain is how much of the time one point of quality saves. Races that nobody bets on or enters cost the host nothing and are not kept.",
+  "period_minutes": 20, "close_seconds": 60, "leg_seconds": 9, "legs_min": 5, "legs_max": 8, "field_min": 6, "field_max": 8, "simulations": 12000,
+  "edge": 8, "gain": 0.0026, "keep": 5, "bet": { "min": 10, "max_bets": 6, "best_odds": 60, "least_odds": 1.02, "payout_cap": 100000 },
+  "enter": { "fee": 250, "purse": [700, 350, 150], "gear_most": 5 },
+  "fix": { "price_per_level": 300, "caught": 0.35, "fine_per_level": 400, "slow": 0.03, "most": 2, "align": -5, "align_caught": -25, "ban_hours": 24 },
+  "plans": [
+    { "id": "careful", "name": "Careful", "text": "A little slower. Nothing falls off.", "pace": 0.999, "spread": 0.034, "fault": 0, "lost": 0 },
+    { "id": "steady", "name": "Steady", "text": "How the manual says to do it.", "pace": 0.995, "spread": 0.038, "fault": 0.02, "lost": 0.22 },
+    { "id": "push", "name": "Push hard", "text": "Faster, until something breaks.", "pace": 0.986, "spread": 0.042, "fault": 0.07, "lost": 0.24 } ],
+  "legs": [
+    { "id": "straight", "name": "Long straight", "use": "speed", "likes": "fast ships", "time": 1.15 },
+    { "id": "weave", "name": "Belt weave", "use": "handling", "likes": "nimble ships", "time": 1 },
+    { "id": "sling", "name": "Gravity slingshot", "use": "weight", "likes": "heavy ships", "time": 1.05 },
+    { "id": "sprint", "name": "Buoy sprint", "use": "kick", "likes": "quick starters", "time": 0.8 } ],
+  "rows": [
+    { "id": "pell", "pilot": "Ottoline Pell", "ship": "Second Mortgage", "hull": "runabout", "text": "Has never lost a race she remembers.", "good": "belts", "plan": "push", "q": { "speed": 46, "handling": 60, "weight": 41, "kick": 53 } },
+    { "id": "grubb", "pilot": "Hector Grubb", "ship": "Reasonable Doubt", "hull": "scout", "text": "Acquitted twice. Fast both times.", "good": "straights", "plan": "steady", "q": { "speed": 58, "handling": 50, "weight": 42, "kick": 50 } },
+    { "id": "mama", "pilot": "Mama Okonkwo", "ship": "Soup's On", "hull": "heavy_freighter", "text": "Races a freighter because it is already paid for.", "good": "slingshots", "plan": "careful", "q": { "speed": 48, "handling": 43, "weight": 62, "kick": 47 } },
+    { "id": "vex", "pilot": "Lord Vex", "ship": "Dramatic Entrance", "hull": "raider", "text": "Wears a cape in zero gravity. It gets everywhere.", "good": "sprints", "plan": "push", "q": { "speed": 52, "handling": 47, "weight": 43, "kick": 60 } },
+    { "id": "unit9", "pilot": "Unit Nine", "ship": "Return Label", "hull": "light_trader", "text": "A parcel robot. Believes this is a delivery.", "good": "everything, slightly", "plan": "steady", "q": { "speed": 51, "handling": 51, "weight": 49, "kick": 50 } },
+    { "id": "bram", "pilot": "Bram Stokes", "ship": "Blunt Instrument", "hull": "battleship", "text": "Bought a battleship and ran out of enemies.", "good": "slingshots", "plan": "steady", "q": { "speed": 53, "handling": 39, "weight": 64, "kick": 43 } },
+    { "id": "twins", "pilot": "The Marchetti Twins", "ship": "Two Opinions", "hull": "frigate", "text": "One steers. They have not agreed which.", "good": "belts and arguments", "plan": "push", "q": { "speed": 48, "handling": 55, "weight": 49, "kick": 48 } },
+    { "id": "sable", "pilot": "Captain Sable", "ship": "No Refunds", "hull": "cruiser", "text": "Sells the ship after every race, then steals it back.", "good": "straights", "plan": "steady", "q": { "speed": 57, "handling": 45, "weight": 54, "kick": 44 } },
+    { "id": "ida", "pilot": "Ida Fenn", "ship": "Doctor's Orders", "hull": "scout", "text": "Eighty-one. Told to avoid excitement. Did not.", "good": "belts", "plan": "careful", "q": { "speed": 47, "handling": 59, "weight": 44, "kick": 51 } },
+    { "id": "kroll", "pilot": "Kroll", "ship": "Kroll", "hull": "heavy_cruiser", "text": "Named the ship after himself, or the other way round.", "good": "slingshots", "plan": "push", "q": { "speed": 50, "handling": 42, "weight": 59, "kick": 48 } },
+    { "id": "quill", "pilot": "Percival Quill", "ship": "Tax Write-Off", "hull": "freighter", "text": "An accountant. The ship is worth more if it loses.", "good": "straights", "plan": "careful", "q": { "speed": 56, "handling": 46, "weight": 52, "kick": 47 } },
+    { "id": "jinx", "pilot": "Jinx Aldana", "ship": "Probably Fine", "hull": "runabout", "text": "Holds the record for finishing with the fewest parts.", "good": "sprints", "plan": "push", "q": { "speed": 49, "handling": 53, "weight": 38, "kick": 60 } }
+  ],
+  "say": {
+    "lead": ["{a} leads through {leg}. The crowd pretends to have expected it.", "{a} comes out of {leg} first and says so on every channel.", "{a} is in front after {leg}. {b} is behind, composing an excuse.", "{a} takes {leg} cleanly. {b} takes it personally.", "Out of {leg} it is {a}, then {b}, then a gap, then regret.", "{a} holds the lead at {leg}. Somebody in the lounge has stopped breathing."],
+    "pass": ["{a} goes past {b} at {leg}. No words were exchanged that can be printed.", "New leader at {leg}: {a}. {b} waves, or something like it.", "{a} takes the lead at {leg} while {b} is admiring the view."],
+    "fault": ["Something falls off {c} at {leg}. It looked important.", "{c} loses an engine at {leg}, finds it again, and carries on.", "{c} is trailing smoke at {leg}. There is no air out there, so this is impressive.", "A warning light comes on in {c}. Then all of them do."],
+    "end": ["{a} wins. {b} is second and would like to see the replay.", "It is {a} at the line, with {b} close enough to complain.", "{a} takes it. {b} takes second, and a long look at the engine."]
+  }
+}

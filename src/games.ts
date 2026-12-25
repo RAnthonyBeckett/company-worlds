@@ -7,6 +7,15 @@ const pick = (r: Rand, n: number) => Math.floor(r() * n);
 export function covers(game: Rec, bet: Rec, choice: number | undefined, n: number): boolean {
   if (bet.choose) return n === choice; if (n < 1) return false; const c = bet.numbers; if (Array.isArray(c)) return n >= c[0] && n <= c[1]; return c === 'red' ? game.red.includes(n) : c === 'black' ? !game.red.includes(n) : c === 'odd' ? n % 2 === 1 : n % 2 === 0;
 }
+// ---- orbit: roulette on a star system. The slingshot sends the comet round again, with winnings on that round multiplied.
+export function orbitCovers(bet: Rec, choice: number | undefined, x: Rec): boolean { return bet.choose ? x.id === choice : bet.rings ? bet.rings.includes(x.ring) : bet.star ? x.star === bet.star : x.kind === bet.body; }
+/** Where the comet went. All but the last landing are the slingshot. */
+export function orbitFly(game: Rec, r: Rand): Rec[] { const path: Rec[] = []; do path.push(game.pockets[pick(r, game.pockets.length)]); while (path.at(-1)!.kind === 'sling'); return path; }
+export const orbitTimes = (game: Rec, slings: number): number => Math.min(game.sling_most, game.sling_times ** slings);
+/** The multiple of the stake that comes back after so many slingshots. The stake itself is never multiplied. */
+export const orbitBack = (game: Rec, bet: Rec, choice: number | undefined, end: Rec, slings: number): number => (orbitCovers(bet, choice, end) ? 1 + bet.pays * orbitTimes(game, slings) : 0);
+/** The house edge of a bet in percent, exactly: every pocket is counted, and the slingshot is followed until it stops growing. */
+export function orbitEdge(game: Rec, bet: Rec): number { const all = game.pockets.length, sling = game.pockets.filter((x: Rec) => x.kind === 'sling').length, from = (n: number): number => { let here = 0; for (const x of game.pockets) if (x.kind !== 'sling') here += orbitBack(game, bet, 1, x, n); here /= all; return orbitTimes(game, n) >= game.sling_most ? here / (1 - sling / all) : here + sling / all * from(n + 1); }; return (1 - from(0)) * 100; }
 // ---- craps: a bet either ends on this roll or stays. Returns the multiple of the stake that comes back, or null to stay.
 export function crapsBet(bet: Rec, state: any, a: number, b: number): number | null {
   const t = a + b; if (bet.once) return bet.once[t] !== undefined ? 1 + bet.once[t] : 0;

@@ -118,6 +118,7 @@ screen('record', c => {
   const { w, me } = c, lv = level(w, me), next = w.D.t.levels.rows[lv], seat = me.seat === 'ship' ? 'captain' : me.seat === 'planet' ? 'governor' : 'commander', d = me.debts ?? {}, co = company(w, me);
   return { panels: [
     { k: 'stats', title: `${me.name}, ${title(w, me)}`, items: [['Role', w.D.row('roles', me.role).name], ['Level', lv], ['Experience', N(me.xp)], ['Next level', next ? `${N(next.xp)}, opens: ${next[seat]}` : 'Top of the ladder'], ['Alignment', `${me.alignment} (${me.alignment >= 150 ? 'good' : me.alignment <= -150 ? 'bad' : 'in between'})`], ['Trust', `${Math.round(me.trust)} of 100`], ['Company', co?.name ?? 'None'], ['Republic', me.commission ? 'Commissioned' : me.wanted_until > w.now() ? 'Wanted' : me.alignment >= 0 ? 'In good standing' : 'Watched'], ['Bounty on you', cr(w.where('contract', k => k.type === 'bounty' && k.target === me.id && ['open', 'taken'].includes(k.state)).reduce((a, k) => a + k.reward, 0))]], actions: recordActions.flatMap(f => f(c)) },
+    ...recordPanels.flatMap(f => f(c)),
     { k: 'table', title: 'Debts', head: ['Owed to', 'Amount', ''], rows: ([['ship', 'Ship loan'], ['republic', 'The Republic'], ['dark', 'The Others']] as const).filter(([k]) => d[k]).map(([k, n]) => [n, { t: cr(d[k]), sub: k === 'dark' && d.dark_due ? 'collectors come when it is overdue' : 'taken from profit' }, [act('Pay', 'pay_debt', { to: k }, { fields: [num('qty', 'Credits', Math.max(1, Math.min(d[k], Math.floor(me.credits))), d[k])] })]]), empty: 'You owe nobody.' },
     { k: 'own', title: 'Your own picture', for: 'me', label: me.name, pic: ownPicture(w, me), off: allowed(w) ? undefined : 'The host has turned off uploads.', note: 'Your own art, a photo, anything. It is cut to a square, and everybody in this universe can see it.' },
     { k: 'form', title: 'Or one of these', order: 'avatar', fields: [{ id: 'avatar', label: 'Avatar', type: 'avatar', value: me.avatar, options: w.D.t.roles.avatars.map((a: any) => ({ id: a.id, name: a.name, slot: c.art.picture({ avatar: a.id }) })) }], submit: 'Change' },
@@ -125,4 +126,5 @@ screen('record', c => {
   ] };
 });
 export const recordActions: ((c: Ctx) => any[])[] = [];
+export const recordPanels: ((c: Ctx) => Panel[])[] = [];
 export { capOf, unitPrice, openLinks, remember, podPort, HOUR };
