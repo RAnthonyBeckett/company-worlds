@@ -13,16 +13,16 @@ test('a planet goes from tier 1 to 2 using goods a second player delivered', () 
   let trips = 0, hauled = 0; const port = w.find('station', s => s.kind === 'republic' && s.sells.includes('fuel'))!, home = w.get('point', P().point)!.n;
   for (let day = 0; day < 45 && P().tier < 2; day++) {
     for (const g of [gov]) doIt(w, g, 'people', { hours: 9 }); w.tx(() => { w.get('player', gov.id)!.xp = Math.max(w.get('player', gov.id)!.xp, 100 * (day + 1)); });
-    for (let k = 0; k < 4 && hauled < 750; k++) { const s = shipOf(w, fresh(w, 'player', cap))!; if (s.docked !== port.id) { if (s.point !== port.point) { doIt(w, cap, 'travel', { to: w.get('point', port.point)!.n, dock: port.id }); pass(w, c, 2 * HOUR); } else doIt(w, cap, 'dock', { at: port.id }); }
+    for (let k = 0; k < 4 && hauled < 150; k++) { const s = shipOf(w, fresh(w, 'player', cap))!; if (s.docked !== port.id) { if (s.point !== port.point) { doIt(w, cap, 'travel', { to: w.get('point', port.point)!.n, dock: port.id }); pass(w, c, 2 * HOUR); } else doIt(w, cap, 'dock', { at: port.id }); }
       doIt(w, cap, 'buy', { good: 'fuel', qty: 50 }); if (shipOf(w, fresh(w, 'player', cap))!.tank < 25) doIt(w, cap, 'refuel'); if (P().point !== port.point) { doIt(w, cap, 'travel', { to: home }); pass(w, c, 2 * HOUR); } doIt(w, cap, 'dock', { at: P().id }); doIt(w, cap, 'sell', { good: 'fuel', qty: 50 }); hauled += 50; trips++; }
     try { doIt(w, gov, 'tier_deliver'); } catch { /* nothing new in store today */ } pass(w, c, 8 * HOUR);
   }
-  assert.equal(P().tier, 2, `after ${trips} trips; ${JSON.stringify(projectOf(w, P().id)?.got)}`); assert.ok(hauled >= 700); allScreens(w, gov.id); allScreens(w, cap.id);
+  assert.equal(P().tier, 2, `after ${trips} trips; ${JSON.stringify(projectOf(w, P().id)?.got)}`); assert.ok(hauled >= 100); allScreens(w, gov.id); allScreens(w, cap.id);
 });
 
 test('output per hour matches the timeline table at every tier', () => {
   const { w } = makeWorld({ seed: 4 }); const gov = person(w, 'governor', { start: { gov: 'independent', type: 'rocky' } }), p = planetOf(w, gov)!; p.pop = 500; p.buildings = { mine: 1, factory: 2, powerplant: 4 };
-  for (const [t, want] of [[1, 100], [2, 150], [3, 225], [4, 338], [5, 506], [6, 759]]) { p.tier = t; assert.ok(Math.abs(hourly(w, p).base - want) <= 1.5); }
+  for (const [t, want] of [[1, 400], [2, 600], [3, 900], [4, 1350], [5, 2025], [6, 3037.5]]) { p.tier = t; assert.ok(Math.abs(hourly(w, p).base - want) <= 1.5); }
 });
 
 test('people suffer from hunger and long hours, and recover', () => {

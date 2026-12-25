@@ -1,7 +1,7 @@
 // The web server. It sends pages, screens and art, and takes orders. It holds no rules of its own.
 import { named } from './title.ts';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { readFileSync, createReadStream, statSync } from 'node:fs';
+import { readFileSync, createReadStream, statSync, existsSync } from 'node:fs';
 import { join as pj } from 'node:path';
 import { stripTypeScriptTypes } from 'node:module';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
@@ -12,18 +12,19 @@ import { run, orders } from './people.ts';
 import { join, login, openSession, whoIs, closeSession } from './join.ts';
 import { frame, build, slots, openingClip, previews } from './screens.ts';
 import { startInfo } from './start_info.ts';
+import { savePicture, MAX_PICTURE } from './pictures.ts';
 
-const TYPES: Record<string, string> = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', mp4: 'video/mp4', webm: 'video/webm', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav' };
+const TYPES: Record<string, string> = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json; charset=utf-8', mp4: 'video/mp4', webm: 'video/webm', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav' };
 export type HostDesk = { state: () => any; act: (name: string, args: any) => Promise<any> | any };
 
 export function serve(w: World, art: Art, o: { host?: HostDesk; hostKey?: string } = {}) {
   const hostKey = o.hostKey ?? randomBytes(9).toString('base64url'), streams = new Set<ServerResponse>(), rate = new Map<string, { n: number; t: number }>();
-  let appJs = '', timer: NodeJS.Timeout | null = null;
+  const scripts = new Map<string, string>(); let timer: NodeJS.Timeout | null = null;
   w.changed = () => { timer ??= setTimeout(() => { timer = null; for (const s of streams) s.write('data: changed\n\n'); }, 200); };
 
   const json = (res: ServerResponse, code: number, body: any, head: any = {}) => { const s = JSON.stringify(body); res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...head }); res.end(s); };
   const cookie = (req: IncomingMessage) => /(?:^|;\s*)ks=([\w-]+)/.exec(req.headers.cookie ?? '')?.[1];
-  const body = (req: IncomingMessage) => new Promise<any>((ok, no) => { let n = 0; const b: Buffer[] = []; req.on('data', d => { n += d.length; if (n > 65536) { no(new Refuse('That is too much to send at once.')); req.destroy(); } else b.push(d); }); req.on('end', () => { try { ok(JSON.parse(Buffer.concat(b).toString('utf8') || '{}')); } catch { no(new Refuse('That could not be read.')); } }); req.on('error', no); });
+  const body = (req: IncomingMessage, most = 65536) => new Promise<any>((ok, no) => { let n = 0; const b: Buffer[] = []; req.on('data', d => { n += d.length; if (n > most) { no(new Refuse('That is too much to send at once.')); req.destroy(); } else b.push(d); }); req.on('end', () => { try { ok(JSON.parse(Buffer.concat(b).toString('utf8') || '{}')); } catch { no(new Refuse('That could not be read.')); } }); req.on('error', no); });
   const fits = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
   const page = (res: ServerResponse, type: string, text: string | Buffer) => { res.writeHead(200, { 'content-type': TYPES[type], 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'" }); res.end(text); };
 
@@ -37,11 +38,14 @@ export function serve(w: World, art: Art, o: { host?: HostDesk; hostKey?: string
   const server = createServer(async (req, res) => {
     try {
       const u = new URL(req.url ?? '/', 'http://x'), path = decodeURIComponent(u.pathname);
-      if (req.method === 'GET') {
+      if (req.method === 'GET' || (req.method === 'HEAD' && path.endsWith('.js'))) {
         if (path === '/' || path === '/host') return page(res, 'html', named(w.D, readFileSync(pj(ROOT, 'web/index.html'), 'utf8')));
         if (path === '/style.css') return page(res, 'css', readFileSync(pj(ROOT, 'web/style.css')));
-        if (path === '/app.js') return page(res, 'js', appJs ||= stripTypeScriptTypes(readFileSync(pj(ROOT, 'web/app.ts'), 'utf8')));
+        const js = /^\/([a-z_]+)\.js$/.exec(path)?.[1]; // every file in web/ that the page asks for by name
+        if (js) { if (!scripts.has(js) && existsSync(pj(ROOT, `web/${js}.ts`))) scripts.set(js, stripTypeScriptTypes(readFileSync(pj(ROOT, `web/${js}.ts`), 'utf8'))); return scripts.has(js) ? page(res, 'js', scripts.get(js)!) : json(res, 404, { error: 'Nothing here.' }); }
+        if (path === '/tips.json') return page(res, 'json', readFileSync(pj(ROOT, 'data/tips.json')));
         if (path.startsWith('/art/')) { const f = art.served(path.slice(5)); return f ? sendFile(req, res, f.path) : json(res, 404, { error: 'No such art.' }); }
+        if (path.startsWith('/pic/')) { const p = w.get('picture', path.slice(5)); if (!p) return json(res, 404, { error: 'No such picture.' }); res.writeHead(200, { 'content-type': p.type, 'cache-control': 'private, max-age=86400', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'" }); return res.end(Buffer.from(p.data, 'base64')); }
         if (path === '/api/start') return json(res, 200, startInfo(w, art, u.searchParams.get('code') ?? ''));
         if (path === '/api/host') { if (!o.host || !fits(String(req.headers['x-host-key'] ?? ''), hostKey)) return json(res, 403, { error: 'That is not the host key. It is printed in the window where the game was started.' }); return json(res, 200, o.host.state()); }
         const me = whoIs(w, cookie(req));
@@ -56,7 +60,7 @@ export function serve(w: World, art: Art, o: { host?: HostDesk; hostKey?: string
         // Orders only count when they come from the game's own page.
         const from = req.headers.origin; if (from && new URL(from).host !== req.headers.host) return json(res, 403, { error: 'Orders must come from the game page.' });
         if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) return json(res, 415, { error: 'Orders are sent as JSON.' });
-        const a = await body(req), key = cookie(req) ?? req.socket.remoteAddress ?? '', r = rate.get(key), t = Date.now(); if (r && t - r.t < 5000) { if (++r.n > 80) return json(res, 429, { error: 'Slow down a moment.' }); } else rate.set(key, { n: 1, t }); if (rate.size > 5000) rate.clear();
+        const a = await body(req, path === '/api/picture' && whoIs(w, cookie(req)) ? MAX_PICTURE * 1.4 + 200 : undefined), key = cookie(req) ?? req.socket.remoteAddress ?? '', r = rate.get(key), t = Date.now(); if (r && t - r.t < 5000) { if (++r.n > 80) return json(res, 429, { error: 'Slow down a moment.' }); } else rate.set(key, { n: 1, t }); if (rate.size > 5000) rate.clear();
         const set = (tok: string) => ({ 'set-cookie': `ks=${tok}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${90 * 86400}` });
         if (path === '/api/host') { if (!o.host || !fits(String(req.headers['x-host-key'] ?? ''), hostKey)) return json(res, 403, { error: 'That is not the host key.' }); return json(res, 200, { msg: await o.host.act(String(a.name), a.args ?? {}) }); }
         if (path === '/api/join') { const me = join(w, a); return json(res, 200, { ok: true }, set(openSession(w, me))); }
@@ -64,6 +68,7 @@ export function serve(w: World, art: Art, o: { host?: HostDesk; hostKey?: string
         if (path === '/api/logout') { const c = cookie(req); if (c) closeSession(w, c); return json(res, 200, { ok: true }, { 'set-cookie': 'ks=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict' }); }
         const me = whoIs(w, cookie(req)); if (!me) return json(res, 401, { error: 'Sign in first.' });
         if (path === '/api/order') { if (w.U.paused_at) throw new Refuse('The host has paused the universe.'); const out = run(w, me.id, String(a.name), a.args); return json(res, 200, { ...out, clip: out.clip ? slots({ w, me: w.get('player', me.id)!, q: {}, art }, out.clip) : [] }); }
+        if (path === '/api/picture') return json(res, 200, { msg: savePicture(w, me, a) });
         if (path === '/api/preview') { const f = previews.get(String(a.name)); return json(res, 200, { lines: f ? f({ w, me, q: {}, art }, a.args ?? {}) : [] }); }
       }
       json(res, 404, { error: 'Nothing here.' });

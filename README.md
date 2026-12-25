@@ -33,15 +33,17 @@ For friends outside your home, put both computers on a private network program t
 
 This part is for you, the host. The game does not tell players.
 
-A universe has an endgame. A company that climbs far enough can build a sphere around its star, and going from a first colony to a finished sphere takes about one real year. Good teamwork makes it faster and trouble makes it slower: at the very fastest about six months. So plan to keep the computer available for that long, and keep your backups. After somebody finishes, the universe carries on.
+A universe has an endgame. A company that climbs far enough can build a sphere around its star, and it is slow because it is expensive. No clock runs on it: tiers 7 and 8 and the five stages of the sphere each end when their bill has been delivered, 65 million materials in all, made on the company's own worlds and shipped in by its captains. A strong company with a full home system and steady shipping needs about one real year from its first colony. An ordinary one takes about a year and a half, and a single world on its own more than two. Nobody should be done much before six months. Raids, sabotage and paid attacks burn what has been delivered, so trouble costs time too. So plan to keep the computer available for that long, and keep your backups. After somebody finishes, the universe carries on.
 
 Players find the project for themselves, when their company's system reaches tier 7 or when they take a job on somebody else's. It is one part of the game, and nobody needs it to reach the top level or finish their career. Whether you mention it is up to you.
 
-The Host panel, under Host notes, lists every company that is working towards it, with the date its current step ends and the date the whole project should finish at the present pace.
+The Host panel, under Host notes, lists every company that is working towards it, with what it has delivered, what came in during the last day, and the dates its current step and the whole project end if material keeps coming at that rate.
 
 ## Look after it
 
 Open the Host panel address and paste in the host key. The key is new at every start. There you can pause, back up, restore, remove a player, change any rule number, start a new universe, and see which art slots are filled.
+
+The Population tab sets how many computer ships fly around, what kinds they are, how often they move, and whether players may use their own pictures. A change takes effect at once. The Players tab shows every player's picture and every company's logo, and takes one down if you want it gone.
 
 A backup is made every day in the `saves` folder. If the computer was off, unfinished jobs catch up at the next start.
 

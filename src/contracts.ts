@@ -4,7 +4,7 @@ import { order, earn, spend, cr, xp, alert, alertCompany, company, sameSide, shi
 import { distances } from './map.ts';
 import { mine, takeCargo } from './ship.ts';
 import { isPort, wholeNumber } from './market.ts';
-import { deliver, projectOf, missing } from './project.ts';
+import { deliver, projectOf, missing, byCost, yardRoom, worth } from './project.ts';
 import { act_, ambush, C_fee0 } from './contract_help.ts';
 
 const C = (w: World) => w.D.rules.contract;
@@ -58,7 +58,7 @@ on('day', w => { for (const k of w.where('contract', k => ['done', 'void', 'brok
 order('contract_deliver', (w, me, a) => {
   const k = w.need('contract', a.id, 'contract'); if (k.taker !== me.id || k.state !== 'taken' || !k.good) refuse('That is not a delivery of yours.'); const p = w.get('station', k.place) ?? w.get('planet', k.place) ?? refuse('That place is gone.'); let from: Record<string, number>, s: Rec | null = null;
   if (me.seat === 'ship') { s = mine(w, me); if (s.docked !== p.id) refuse(`Dock at ${p.name} first.`); from = s.cargo; } else { const h = planetOf(w, me) ?? stationOf(w, me) ?? refuse('You have nothing to send from.'); if (h.point !== p.point) refuse('You can only send goods inside your own system. Hire a captain for the rest.'); from = h.stock; }
-  const q = Math.floor(Math.min(from[k.good] ?? 0, k.qty - k.given)); if (q < 1) refuse(`You have no ${w.D.good(k.good).name.toLowerCase()} to hand over.`); if (s) takeCargo(s, k.good, q); else from[k.good] -= q; k.given += q; const pr = k.project && w.get('project', k.project); if (pr) deliver(w, pr, { [k.good]: q }, me); else if (!isPort(p)) p.stock[k.good] = (p.stock[k.good] ?? 0) + q; w.emit('contract_goods', { player: me, place: p, good: k.good, qty: q });
+  const yard = k.project && w.get('project', k.project), q = Math.floor(Math.min(from[k.good] ?? 0, k.qty - k.given, yard && byCost(yard) ? yardRoom(w, yard) / worth(w, yard) : Infinity)); if (q < 1) refuse(yard && (from[k.good] ?? 0) >= 1 ? 'The yard has all it can place for now. Try again in an hour.' : `You have no ${w.D.good(k.good).name.toLowerCase()} to hand over.`); if (s) takeCargo(s, k.good, q); else from[k.good] -= q; k.given += q; const pr = k.project && w.get('project', k.project); if (pr) deliver(w, pr, { [k.good]: q }, me); else if (!isPort(p)) p.stock[k.good] = (p.stock[k.good] ?? 0) + q; w.emit('contract_goods', { player: me, place: p, good: k.good, qty: q });
   if (k.given < k.qty) return `${q} handed over. ${k.qty - k.given} to go.`; if (k.type === 'supply' && ++k.week < k.weeks) { const part = Math.round(k.reward / k.weeks); k.paid = (k.paid ?? 0) + part; earn(w, me, part, 'Standing supply order, one week'); k.given = 0; k.ends_at = Math.max(k.ends_at, w.now()) + 7 * DAY; w.job('contract', k.ends_at, { contract: k.id }); w.emit('supply_week', { player: me, contract: k }); return `Week ${k.week} of ${k.weeks} done, and ${cr(part)} paid.`; } if (k.type === 'supply') w.emit('supply_week', { player: me, contract: k }); done(w, k, me); return 'Delivered in full.';
 });
 const meet = (w: World, me: Rec, k: Rec) => { if (!k.met && shipOf(w, me)?.point === k.from) { k.met = true; alert(w, me.id, `The convoy at ${pointName(w, k.from)} has fallen in behind you. Lead it to ${pointName(w, k.to)}.`, { screen: 'map' }); } };

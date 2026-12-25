@@ -1,5 +1,5 @@
 // Generates a universe once, then checks it against the map rules in the spec before accepting it.
-import { World, Rng, DAY, HOUR, MIN, newCode, on, type Rec } from './world.ts';
+import { World, SAVE_REV, Rng, DAY, HOUR, MIN, newCode, on, type Rec } from './world.ts';
 import { distances, links, openLinks, path } from './map.ts';
 import { priceTargets } from './market.ts';
 
@@ -15,7 +15,7 @@ export function createUniverse(w: World, s: Setup): Rec {
       return w.tx(() => {
         w.graph = null;
         const code = newCode();
-        w.U = w.add('universe', { id: code + '-u', code, name: s.name, size: s.size, points: size.points, players, seed, rng: seed | 0, created_at: w.clock(), paused_total: 0, paused_at: null, next_id: 0, numbers: {} });
+        w.U = w.add('universe', { id: code + '-u', code, name: s.name, size: s.size, points: size.points, players, seed, rng: seed | 0, created_at: w.clock(), paused_total: 0, paused_at: null, next_id: 0, numbers: {}, rev: SAVE_REV });
         build(w, size.points, players);
         last = checkMap(w); if (last.length) throw new Error('retry');
         return w.U;
@@ -149,16 +149,28 @@ function npcStation(w: World, p: Rec, kind: string, name: string, pk: any, all =
 
 export function spawnTraffic(w: World, count: number) {
   const F = w.D.t.factions, pts = w.where('point', p => !p.hidden);
+  const mix = w.D.rules.npc.mix, kinds = (F.npc_ships as any[]).filter(k => mix[k.id] > 0); if (!kinds.length) return;
   for (let i = 0; i < count; i++) {
     // Whichever kind is furthest below its share comes next, so even a small universe has traders, patrols and somebody to hunt.
-    const have = (id: string) => w.where('ship', s => s.npc === id && !s.temp && !s.guest).length, k = [...(F.npc_ships as any[])].sort((a, b) => (have(a.id) + 0.5) / a.weight - (have(b.id) + 0.5) / b.weight)[0], hull = w.D.row('ships', w.pick(k.hulls as string[])), corp = k.side === 'corp' ? w.pick(F.megacorps as any[]) : null;
+    const have = (id: string) => w.where('ship', s => s.npc === id && !s.temp && !s.guest).length, k = [...kinds].sort((a, b) => (have(a.id) + 0.5) / mix[a.id] - (have(b.id) + 0.5) / mix[b.id])[0], hull = w.D.row('ships', w.pick(k.hulls as string[])), corp = k.side === 'corp' ? w.pick(F.megacorps as any[]) : null;
     const s = w.add('ship', { npc: k.id, name: `${w.pick(F.ship_names as string[])}`, hull: hull.id, owner: null, corp: corp?.id ?? null, side: k.side, align: k.align, point: w.pick(pts).id, hp: hull.hull, shield: hull.shield, cargo: {}, bounty: k.bounty ?? 0 });
     if (k.cargo) { const g = corp ? corp.deals_in : w.pick(w.D.goods()); s.cargo[g] = Math.round(hull.hold * (0.3 + w.rand() * 0.6)); }
     w.job('npc_move', w.now() + w.int(1, 20) * MIN, { ship: s.id });
   }
 }
 
-on('respawn', w => spawnTraffic(w, 1));
+on('respawn', w => { if (traffic(w).length < wanted(w)) spawnTraffic(w, 1); });
+
+/** The ships the host runs that come and go by themselves. */
+export const traffic = (w: World) => w.where('ship', s => s.npc && !s.temp && !s.guest && w.D.rules.npc.mix[s.npc] !== undefined);
+const wanted = (w: World) => Math.round(w.where('point', p => !p.hidden).length / 100 * Math.max(0, w.D.rules.npc.ships_per_100));
+const recipe = (w: World) => JSON.stringify([w.D.rules.npc.ships_per_100, w.D.rules.npc.mix]);
+/** Brings the number and the kinds of computer ships to what the host asked for. Does nothing when the numbers have not changed. */
+export function balanceTraffic(w: World): void {
+  if (w.U.traffic === recipe(w)) return; const mix = w.D.rules.npc.mix, sum = Object.values(mix as Record<string, number>).reduce((a, n) => a + Math.max(0, n), 0), all = wanted(w);
+  for (const k of Object.keys(mix)) { const most = sum ? Math.round(all * Math.max(0, mix[k]) / sum) : 0; for (const s of traffic(w).filter(s => s.npc === k && !s.battle).slice(most)) { for (const j of w.where('job', j => j.kind === 'npc_move' && j.ship === s.id)) w.drop('job', j.id); w.drop('ship', s.id); } }
+  spawnTraffic(w, Math.max(0, all - traffic(w).length)); w.U.traffic = recipe(w);
+}
 
 /** The spec's map checks. Returns what is wrong, in plain words. */
 export function checkMap(w: World): string[] {

@@ -1,0 +1,101 @@
+{
+ "_help": "The friendly settings on the host panel. path is a number in rules.json.",
+ "population": [
+  {
+   "path": "npc.ships_per_100",
+   "name": "Computer ships",
+   "text": "How many for every 100 stops on the map.",
+   "min": 0,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "path": "npc.mix.freighter",
+   "name": "Megacorp freighters",
+   "text": "Their share of the traffic. Rich, slow, and somebody notices when they go missing.",
+   "min": 0,
+   "max": 10,
+   "step": 1
+  },
+  {
+   "path": "npc.mix.trader",
+   "name": "Independent traders",
+   "text": "Their share of the traffic. Small ships with small cargoes.",
+   "min": 0,
+   "max": 10,
+   "step": 1
+  },
+  {
+   "path": "npc.mix.patrol",
+   "name": "Republic patrols",
+   "text": "Their share of the traffic. They chase wanted ships.",
+   "min": 0,
+   "max": 10,
+   "step": 1
+  },
+  {
+   "path": "npc.mix.raider",
+   "name": "Wanted raiders",
+   "text": "Their share of the traffic. They carry a bounty.",
+   "min": 0,
+   "max": 10,
+   "step": 1
+  },
+  {
+   "path": "npc.jump_minutes",
+   "name": "Minutes between their jumps",
+   "text": "Lower is busier.",
+   "min": 1,
+   "max": 60,
+   "step": 1
+  },
+  {
+   "path": "npc.station_calls",
+   "name": "Ships that stop at player stations",
+   "text": "How often a passing computer ship thinks about docking. Higher earns station commanders more.",
+   "min": 0,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "path": "npc.pursuit",
+   "name": "Republic pursuit",
+   "text": "The chance that a wanted ship is chased when it arrives somewhere. 0.1 is one in ten.",
+   "min": 0,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "path": "combat.npc_raid_chance",
+   "name": "Computer raids",
+   "text": "The chance that raiders go for a player's world or station when the host rolls for it. 0.02 is one in fifty.",
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "path": "contract.board_minimum",
+   "name": "Jobs on the contract board",
+   "text": "The fewest the board ever holds.",
+   "min": 0,
+   "max": 40,
+   "step": 1
+  },
+  {
+   "path": "map.npc_planet_share",
+   "name": "Worlds with their own people",
+   "text": "The share of worlds that are settled from the start. Counts for the next new universe.",
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "path": "pictures.players_may_upload",
+   "name": "Players may upload pictures",
+   "text": "1 for yes, 0 for no. Pictures already up stay up until you take them down on the Players tab.",
+   "min": 0,
+   "max": 1,
+   "step": 1
+  }
+ ]
+}

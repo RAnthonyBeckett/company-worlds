@@ -27,6 +27,8 @@ export class Data {
           raw.byId.set(r.id, r);
         }
       }
+      // A step may be written in minutes, hours or days. The engine counts days.
+      if (name === 'tiers') for (const s of raw.steps) s.days ??= (s.hours ?? 0) / 24 + (s.minutes ?? 0) / 1440;
       this.t[name] = raw;
     }
     for (const [path, v] of Object.entries(overrides)) this.override(path, v);
@@ -73,14 +75,15 @@ export class Data {
     if (!this.rules) { bad('rules.json is missing'); return; }
     const need: Record<string, Record<string, string>> = {
       goods: { name: 'string', price: 'number', kind: 'string' }, ships: { level: 'number', hold: 'number', price: 'number', hull: 'number', shield: 'number', attack: 'number', tank: 'number' },
-      gear: { slot: 'string', level: 'number', price: 'number', effects: 'object' }, buildings: { column: 'string', tier: 'number', materials: 'number', hours: 'number', effects: 'object' },
+      gear: { slot: 'string', level: 'number', price: 'number', effects: 'object' }, buildings: { column: 'string', tier: 'number', materials: 'number', minutes: 'number', effects: 'object' },
+      decrees: { name: 'string', side: 'string', cost: 'object', now: 'object', during: 'object', after: 'object', again: 'string' }, firsts: { name: 'string', on: 'string', xp: 'number', credits: 'number', tier: 'number' }, finds: { text: 'string', weight: 'number' },
       modules: { level: 'number', materials: 'number', hours: 'number', effects: 'object' }, planet_types: { out: 'object', pop: 'number' },
       missions: { name: 'string' }, events: { name: 'string', choices: 'object' }, screens: { name: 'string', roles: 'object' }, casino: { name: 'string', kind: 'string' },
       clips: { name: 'string', brief: 'string', width: 'number', height: 'number', format: 'string', file: 'string' }, skins: { name: 'string', colours: 'object' },
     };
     for (const [t, fields] of Object.entries(need)) for (const r of this.t[t]?.rows ?? []) for (const [k, ty] of Object.entries(fields))
       if (typeof r[k] !== ty) bad(`${t}.json: "${r.id}" needs a ${ty} called "${k}"`);
-    for (const t of Object.keys(this.t)) for (const r of this.t[t].rows ?? []) for (const k of ['price', 'materials', 'hours', 'hold', 'hull'])
+    for (const t of Object.keys(this.t)) for (const r of this.t[t].rows ?? []) for (const k of ['price', 'materials', 'hours', 'minutes', 'days', 'hold', 'hull'])
       if (typeof r[k] === 'number' && r[k] < 0) bad(`${t}.json: "${r.id}" has a negative ${k}`);
     const billed = this.rows('goods').reduce((a, g) => a + (g.bill ?? 0), 0);
     if (Math.abs(billed - 1) > 1e-6) bad(`goods.json: the "bill" shares add up to ${billed}, not 1`);

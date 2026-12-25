@@ -31,7 +31,7 @@ export const STATES: Record<string, (w: World, me: Rec, g: any, data: any) => nu
 };
 const matches = (e: any, where: any, data: any) => Object.entries(where ?? {}).every(([k, v]) => at(e, k) === (typeof v === 'string' && v[0] === '$' ? data[v.slice(1)] : v));
 /** Adds one event to a goal's progress. pr holds {n, seen, log, since}. */
-function count(w: World, goal: any, pr: any, e: any, data: any): boolean {
+export function count(w: World, goal: any, pr: any, e: any, data: any): boolean {
   if (goal.reset && goal.reset.on === e.ev && matches(e, goal.reset.where, data)) pr.since = null;
   if (!goal.on || !(Array.isArray(goal.on) ? goal.on.includes(e.ev) : goal.on === e.ev) || !matches(e, goal.where, data)) return false; for (const [k, v] of Object.entries(goal.min ?? {})) if (!(at(e, k) >= (v as number))) return false;
   if (goal.distinct) { const v = at(e, goal.distinct); (pr.seen ??= []).includes(v) || pr.seen.push(v); pr.n = pr.seen.length; } else if (goal.within_days) { (pr.log ??= []).push(w.now()); recent(w, goal, pr); } else pr.n = (pr.n ?? 0) + (goal.sum ? at(e, goal.sum) ?? 0 : 1); return true;
@@ -142,7 +142,7 @@ on('arrive', (w, { ship: s, point }) => { if (used(s) >= shipStats(w, s).hold * 
 const landed = (w: World, me: Rec) => { const s = shipOf(w, me); if (me.seat === 'ship' && s?.ran) { s.ran = false; w.emit('danger_run', { player: me }); } }; on('sold', (w, { player }) => landed(w, player)); on('contract_goods', (w, { player }) => landed(w, player));
 
 // ---- the tutorial
-function step(w: World, me: Rec) { me.tutorial++; if (me.tutorial >= w.D.t.missions.tutorial[me.seat].length) { me.tutorial = -1; earn(w, me, 500, 'Tutorial finished'); xp(w, me, 'mission', 'tutorial'); alert(w, me.id, 'That is the whole trick. 500 credits, and the universe is yours to get wrong.', { kind: 'good', screen: 'missions' }); } }
+function step(w: World, me: Rec) { me.tutorial++; if (me.tutorial >= w.D.t.missions.tutorial[me.seat].length) { me.tutorial = -1; earn(w, me, 500, 'Tutorial finished'); xp(w, me, 'mission', 'tutorial'); alert(w, me.id, 'That is the whole trick. 500 credits, and the universe is yours to get wrong.', { kind: 'good', screen: 'missions' }); } else { const t = w.D.t.missions.tutorial[me.seat][me.tutorial]; alert(w, me.id, `Next, ${t.name.toLowerCase()}: ${t.text}`, { screen: t.screen, key: 'tutorial' }); } }
 order('tutorial_next', (w, me) => { const T = w.D.t.missions.tutorial[me.seat][me.tutorial]; if (!T?.button) refuse('Do the thing first, or skip the tutorial.'); step(w, me); return 'On to the next.'; });
 order('tutorial_skip', (w, me) => { me.tutorial = -1; return 'Skipped. You can replay it from Help.'; }); order('tutorial_again', (w, me) => { me.tutorial = 0; return { msg: 'From the top.', open: 'home' }; });
 export { seatPlace, act_ };

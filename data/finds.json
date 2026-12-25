@@ -1,0 +1,10 @@
+{ "_help": "What a survey party can come back with. weight is how often. good and hours: that many hours of what a plain world this size digs. stock and credits are plain amounts. {n} is the amount found.", "rows": [
+  { "id": "metal", "weight": 4, "good": "metals", "hours": 0.4, "text": "Loose metal in a dry gully. {n} loaded." },
+  { "id": "stone", "weight": 3, "good": "silicates", "hours": 0.4, "text": "Good stone, close to the surface. {n} loaded." },
+  { "id": "gas", "weight": 4, "good": "volatiles", "hours": 0.35, "text": "Frozen gas in a cold hollow. {n} loaded." },
+  { "id": "rare", "weight": 2, "good": "rares", "hours": 0.15, "text": "A vein of rares nobody had charted. {n} loaded." },
+  { "id": "drop", "weight": 2, "stock": { "circuitry": 15, "alloy": 25 }, "text": "An old supply drop that missed the landing site. Alloy and circuitry, still sealed." },
+  { "id": "wreck", "weight": 1, "credits": 250, "text": "A lander that did not make it. The parts were worth 250 credits." },
+  { "id": "larder", "weight": 1, "stock": { "food": 120 }, "text": "Something edible, once it had been boiled long enough. 120 food." },
+  { "id": "nothing", "weight": 1, "text": "Dust, and a very good view." }
+] }

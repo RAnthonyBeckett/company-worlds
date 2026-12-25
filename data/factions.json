@@ -7,8 +7,8 @@
   { "id": "tern", "name": "Tern & Vale", "deals_in": "circuitry" },
   { "id": "krag", "name": "Krag Heavy Works", "deals_in": "alloy" }
 ], "npc_ships": [
-  { "id": "freighter", "name": "Megacorp freighter", "side": "corp", "align": 50, "weight": 5, "hulls": ["light_trader", "freighter", "heavy_freighter"], "cargo": true },
-  { "id": "trader", "name": "Independent trader", "side": "free", "align": 0, "weight": 4, "hulls": ["scout", "light_trader"], "cargo": true },
-  { "id": "patrol", "name": "Republic patrol", "side": "republic", "align": 600, "weight": 2, "hulls": ["scout", "raider", "frigate"] },
-  { "id": "raider", "name": "Wanted raider", "side": "wanted", "align": -400, "weight": 2, "hulls": ["runabout", "scout", "raider"], "cargo": true, "bounty": 1500 }
+  { "id": "freighter", "name": "Megacorp freighter", "side": "corp", "align": 50, "hulls": ["light_trader", "freighter", "heavy_freighter"], "cargo": true },
+  { "id": "trader", "name": "Independent trader", "side": "free", "align": 0, "hulls": ["scout", "light_trader"], "cargo": true },
+  { "id": "patrol", "name": "Republic patrol", "side": "republic", "align": 600, "hulls": ["scout", "raider", "frigate"] },
+  { "id": "raider", "name": "Wanted raider", "side": "wanted", "align": -400, "hulls": ["runabout", "scout", "raider"], "cargo": true, "bounty": 1500 }
 ], "ship_names": ["Patient","Long Haul","Second Wind","Iron Lily","Hollow Crown","Late Again","Kestrel","Marigold","Paper Tiger","Even Keel","Old Friend","North Star","Small Mercy","Quick Study","Good Neighbour","Red Ledger","Slow Burn","Third Shift","Loose Change","Bright Penny","Cold Iron","Wide Berth","Open Hand","Last Call"] }

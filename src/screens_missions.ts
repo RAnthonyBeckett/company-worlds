@@ -1,5 +1,5 @@
 // Missions, contracts and event cards.
-import { screen, act, go, num, until, N, cr, text, urgent, homePanels, slots, type Panel } from './screens.ts';
+import { screen, act, go, num, until, N, cr, text, urgent, homePanels, above, slots, type Panel } from './screens.ts';
 import { level, pointName, shipOf, membership, company } from './people.ts';
 import { mainRow, openSide, sphereJobs, progress, told, checkState } from './missions.ts';
 import { cardRow, fill, cannotChoose, oddsFor } from './events.ts';
@@ -8,8 +8,13 @@ import type { Rec, World } from './world.ts';
 
 const main = (w: World, me: Rec): any => { const r = mainRow(w, me); if (!r) return null; const p = progress(w, me, r.goal, me.main?.pr); return { r: { ...r, ...told(w, me, r) }, ...p, open: level(w, me) >= r.level }; };
 homePanels.push(({ w, me }) => {
-  const P: Panel[] = [], T = w.D.t.missions.tutorial[me.seat], t = T[me.tutorial]; if (me.tutorial >= 0 && t) P.push({ k: 'text', title: `Learning the job, step ${me.tutorial + 1} of ${T.length}: ${t.name}`, lines: [t.text], actions: [go(`Open ${w.D.t.screens.byId.get(t.screen).name}`, t.screen), ...(t.button ? [act(t.button, 'tutorial_next')] : []), act('Skip the tutorial', 'tutorial_skip')] });
+  const P: Panel[] = [];
   const m = main(w, me); if (m) P.push({ k: 'text', title: `Main mission: ${m.r.name}`, lines: [m.r.text, m.open ? (m.need > 1 || m.r.goal.hold_days ? `${m.text}.` : '') : `Opens at level ${m.r.level}.`].filter(Boolean), actions: m.open ? [go('Go to it', m.r.screen)] : [] }); return P;
+});
+/** The step a new player is on, at the top of Home and of the screen it is about. */
+above.push(({ w, me }, id) => {
+  const T = w.D.t.missions.tutorial[me.seat], t = T[me.tutorial]; if (!(me.tutorial >= 0) || !t || (id !== 'home' && id !== t.screen)) return [];
+  return [{ k: 'text', first: true, title: `Learning the job, step ${me.tutorial + 1} of ${T.length}: ${t.name}`, lines: [t.text], actions: [...(id === t.screen ? [] : [{ ...go(`Open ${w.D.t.screens.byId.get(t.screen).name}`, t.screen), kind: 'primary' } as any]), ...(t.button ? [act(t.button, 'tutorial_next', {}, id === t.screen ? { kind: 'primary' } : {})] : []), act('Skip the tutorial', 'tutorial_skip')] } as any];
 });
 urgent.push(({ w, me }) => { const c = w.where('event_card', c => c.player === me.id && w.D.t.events.byId.get(c.row).hours <= 1)[0]; return c ? { screen: 'event', q: { id: c.id } } : null; });
 /** Mission cards, the same on every screen that shows them. */

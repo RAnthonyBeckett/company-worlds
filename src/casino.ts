@@ -1,16 +1,16 @@
 // The one casino: doors, tables, stakes, the bar and its crew. The rules of each game are in games.ts; the tables are rows in data/casino.json.
 import { World, refuse, clamp, on, onJob, DAY, MIN, type Rec } from './world.ts';
-import { order, earn, spend, cr, shipOf, planetOf, stationOf, idle, alert, pointName } from './people.ts';
+import { order, earn, spend, cr, shipOf, planetOf, stationOf, idle, alert, pointName, level } from './people.ts';
 import { distances } from './map.ts';
 import { has } from './station.ts';
 import { shortOf } from './missions.ts';
 import { covers, crapsBet, dice, baccarat, bacPays, face, bjDeal, bjMay, bjPlay, bjPays, total, bac } from './games.ts';
 
 const T = (w: World) => w.D.t.casino;
-/** Null when this player has a door to the casino; otherwise why not. */
+/** Null when this player can go in; otherwise why not. From min_level on, everybody can, from anywhere. Before that it takes a door. */
 export function noDoor(w: World, me: Rec): string | null {
-  const p = planetOf(w, me), s = stationOf(w, me), sh = shipOf(w, me), good = (x: Rec | undefined) => !!x && (!!x.casino || (x.modules ? has(x, 'casino_link') : (x.tier ?? 0) >= T(w).min_tier));
-  if (me.seat === 'planet') return good(p) ? null : `Opens when your planet reaches tier ${T(w).min_tier}`; if (me.seat === 'station') return good(s) ? null : 'Needs a Casino Link module'; return sh?.docked && good(w.get('station', sh.docked) ?? w.get('planet', sh.docked)) ? null : 'Dock somewhere with a casino door';
+  if (level(w, me) >= T(w).min_level) return null; const p = planetOf(w, me), s = stationOf(w, me), sh = shipOf(w, me), good = (x: Rec | undefined) => !!x && (!!x.casino || (x.modules ? has(x, 'casino_link') : (x.tier ?? 0) >= T(w).min_tier));
+  if (me.seat === 'planet') return good(p) ? null : `Opens at level ${T(w).min_level}`; if (me.seat === 'station') return good(s) ? null : `Opens at level ${T(w).min_level}`; return sh?.docked && good(w.get('station', sh.docked) ?? w.get('planet', sh.docked)) ? null : `Opens at level ${T(w).min_level}, or dock somewhere with a casino door`;
 }
 const inside = (w: World, me: Rec) => { const no = noDoor(w, me); if (no) refuse(no + '.'); };
 export const tableOf = (w: World, me: Rec): Rec | undefined => w.find('table', t => t.seats.includes(me.id));

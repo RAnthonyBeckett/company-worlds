@@ -1,18 +1,37 @@
 // Stations: modules, docking rules, supplies, approach lanes, buoys, and looking after an empty world below.
 import { World, refuse, clamp, onJob, on, DAY, HOUR, type Rec } from './world.ts';
 import { order, earn, spend, cr, xp, level, alert, alertCompany, company, membership, stationOf, shipOf, news, sameSide, trust, align, pointName } from './people.ts';
+import { moduleWork } from './pace.ts';
 import { links, openLinks } from './map.ts';
 import { starters } from './join.ts';
 import { startExtras } from './start_info.ts';
 import { open } from './screens.ts';
 import { dockHooks, mine as myShip, mustBeFree, remember, tryDock, takeCargo, shipStats } from './ship.ts';
 import { isPort, wholeNumber } from './market.ts';
+import { placeAll, placesFor, freePlace, fits, groupOf, cornerOf, taken, isPlace, CORNERS } from './places.ts';
 import { colonize, settled, built, canBuild, nextBuild, settle as settlePlanet } from './planet.ts';
 
 export function modEffects(w: World, s: Rec): Record<string, number> {
   const o: Record<string, number> = {}, M = w.D.t.modules, add = (e: any) => { for (const [k, v] of Object.entries(e)) o[k] = (o[k] ?? 0) + (v as number); };
   for (const m of s.modules ?? []) add(w.D.row('modules', m.row).effects); for (const x of s.satellites ?? []) add(M.satellites.find((r: any) => r.id === x.row).effects); for (const x of s.defences ?? []) add(M.defences.find((r: any) => r.id === x.row).effects); return o;
 }
+/** What fights at one corner. Guns count for most at their own corner and for little elsewhere, the shield for most where it points. Fighters, lane works and everything else reach any corner. */
+export function cornerEffects(w: World, s: Rec, c: number): Record<string, number> {
+  placeAll(s); const o = modEffects(w, s), K = w.D.t.battle.corner, D = w.D.t.modules.defences; o.guns ??= 0; o.defence ??= 0;
+  for (const x of [...(s.modules ?? []), ...(s.defences ?? [])]) {
+    const at = cornerOf(x.at), g = groupOf(x.row), k = at >= 0 ? (at === c ? K.near : K.far) : g === 'ring' ? (x.at === 'ring0' ? (s.shield_aim === c ? K.aimed : K.side) : K.spare) : 1; if (k === 1) continue;
+    const e = (w.D.t.modules.byId.get(x.row) ?? D.find((r: any) => r.id === x.row)).effects; o.guns += (e.guns ?? 0) * (k - 1); o.defence += (e.defence ?? 0) * (k - 1);
+  }
+  return o;
+}
+/** What a captain in orbit can see of the four corners. Mines never show. */
+export function corners(w: World, s: Rec) {
+  placeAll(s); const at = (id: string, row: string) => [...s.modules, ...s.defences].some((x: any) => x.at === id && x.row === row), shield = s.modules.some((m: any) => m.at === 'ring0' && m.row === 'shield');
+  const l = CORNERS.map((name, c) => { const e = cornerEffects(w, s, c), turret = at('gun' + c, 'turret'), sat = at('sat' + c, 'sat_turret'), aimed = shield && s.shield_aim === c, by = [turret && 'gun turret', sat && 'satellite turret', aimed && 'shield pointed here'].filter(Boolean) as string[]; return { corner: c, name, by, strength: (1 + e.defence) * (1 + e.guns), weak: false }; });
+  const low = Math.min(...l.map(x => x.strength)); for (const x of l) x.weak = x.strength < low + 1e-9; return l;
+}
+/** Where an attacker comes in who does not choose: the weakest corner they can see. */
+export const weakest = (w: World, s: Rec, roll: () => number): number => { const l = corners(w, s).filter(x => x.weak); return l.length > 1 ? l[Math.floor(roll() * l.length)].corner : l[0].corner; };
 export function stationPower(w: World, s: Rec) { let make = w.D.rules.station.power_base, use = 0; for (const m of s.modules) { const p = w.D.row('modules', m.row).power; if (p > 0) make += p; else use -= p; } return { make, use }; }
 export const has = (s: Rec, row: string) => !!s.modules?.some((m: any) => m.row === row);
 export const slotsFor = (w: World, lv: number): number => w.D.t.levels.rows[lv - 1].slots;
@@ -22,6 +41,7 @@ export const dockedAt = (w: World, s: Rec) => w.where('ship', x => x.docked === 
 export const storage = (w: World, s: Rec) => w.D.rules.station.storage_base + (modEffects(w, s).storage ?? 0);
 
 export function settleStation(w: World, s: Rec, to = w.now()) {
+  if (s.modules) placeAll(s);
   if (s.npc || s.open || !s.settled_at) return; const h = (to - s.settled_at) / HOUR; if (h <= 0) return; s.settled_at = to;
   const R = w.D.rules.station, e = modEffects(w, s), S = s.stock, pw = stationPower(w, s), k = (s.starved ? 0.4 : 1) * (pw.use > pw.make ? pw.make / pw.use : 1), cap = storage(w, s), put = (g: string, q: number) => { S[g] = Math.min(Math.max(cap, S[g] ?? 0), (S[g] ?? 0) + q); };
   if (e.extra_ore) { const b = w.get('point', s.point)!.bodies.find((b: any) => b.kind === 'belt' || b.kind === 'giant'), T = w.D.t.bodies, y = b ? (T.asteroids.find((x: any) => x.id === b.cls) ?? T.giants.find((x: any) => x.id === b.cls)).yield : { silicates: 0.5, metals: 0.5 }; for (const [g, v] of Object.entries(y)) put(g, e.extra_ore * h * k * (v as number)); }
@@ -34,7 +54,7 @@ on('hour', w => { for (const s of w.where('station', s => !s.npc)) { settleStati
 
 // ---- starting
 export function makeStation(w: World, o: any): Rec {
-  const M = w.D.t.modules; return w.add('station', { npc: false, kind: 'player', main: true, level: 1, modules: M.start[o.orbits ? 'orbital' : 'deep'].map((row: string, i: number) => ({ id: 'm' + i, row })), mod_n: 10, queue: [], satellites: [], defences: [], stock: { ...M.start_stock }, settled_at: w.now(), reputation: 50, till: 0, hp: 100, crew: 40, policy: { fuel: { buy: true, sell: true, keep: 150, upto: 1200 }, food: { buy: true, sell: true, keep: 150, upto: 1200 }, metals: { buy: true, sell: true, keep: 0, upto: 1500 } }, fees: { dock: 40, repair: 100, hull: 100 }, rules: { default: 'admit', min_alignment: -1000, refuse_bounty: false, refuse_flagged: false, refuse: [], allow: [] }, fire: { bounty: false, below: -1001, companies: [] }, ...o });
+  const M = w.D.t.modules; return placeAll(w.add('station', { npc: false, kind: 'player', main: true, level: 1, modules: M.start[o.orbits ? 'orbital' : 'deep'].map((row: string, i: number) => ({ id: 'm' + i, row })), mod_n: 10, queue: [], satellites: [], defences: [], stock: { ...M.start_stock }, settled_at: w.now(), reputation: 50, till: 0, hp: 100, crew: 40, policy: { fuel: { buy: true, sell: true, keep: 150, upto: 1200 }, food: { buy: true, sell: true, keep: 150, upto: 1200 }, metals: { buy: true, sell: true, keep: 0, upto: 1500 }, ...Object.fromEntries(['alloy', 'composite', 'circuitry'].map(g => [g, { buy: true, sell: false, keep: 0, upto: 1500 }])) }, fees: { dock: 40, repair: 100, hull: 100 }, rules: { default: 'admit', min_alignment: -1000, refuse_bounty: false, refuse_flagged: false, refuse: [], allow: [] }, fire: { bounty: false, below: -1001, companies: [] }, ...o }));
 }
 export function openOrbits(w: World): Rec[] { return w.where('point', p => p.kind === 'system' && !p.hidden && p.id !== w.U.earth && !w.find('station', s => s.point === p.id) && !w.find('planet', x => x.point === p.id && (x.owner || x.company)) && !!w.find('planet', x => x.point === p.id && x.status === 'free')); }
 export function openHubs(w: World): Rec[] { return w.where('point', p => p.kind === 'deep' && !p.hidden && openLinks(w, p.id).length >= w.D.rules.map.hub_links && !w.find('station', s => s.point === p.id) && !w.find('buoy', b => b.point === p.id && !b.secret)); }
@@ -57,23 +77,27 @@ export function canAdd(w: World, me: Rec, s: Rec, kind: Kind, r: Rec): string | 
   if (level(w, me) < r.level) return `Opens at level ${r.level}`; const waiting = s.queue.filter((q: any) => q.kind === kind);
   if (kind === 'modules') { if (s.modules.length + waiting.length >= slotsFor(w, level(w, me))) return 'Every slot is used'; if (r.unique && (has(s, r.id) || waiting.some((q: any) => q.row === r.id))) return 'One is enough'; if (r.where === 'orbital' && !s.orbits) return 'Needs a planet below'; if (r.needs && !has(s, r.needs)) return `Needs a ${w.D.row('modules', r.needs).name.toLowerCase()} first`; }
   if (kind === 'satellites') { const spots = w.where('planet', p => p.point === s.point).length + w.get('point', s.point)!.bodies.length; if (s.satellites.length + waiting.length >= Math.max(1, spots)) return 'No body left to build at'; }
+  const g = groupOf(r); if (g && g !== 'bay' && !freePlace(s, r)) return { gun: 'Every corner is taken', sat: 'Every place outside is taken', ring: 'The shield mount is taken' }[g];
   return null;
 }
 order('module', (w, me, a) => {
   const s = myStation(w, me), kind: Kind = ['modules', 'satellites', 'defences'].includes(a.kind) ? a.kind : 'modules', r = rowOf(w, kind, String(a.id)), no = open(w, me, r) ? canAdd(w, me, s, kind, r) : 'There is no such thing to build'; if (no) refuse(no + '.'); if (s.queue.length >= 8) refuse('The work list is full.');
-  const lane = kind === 'defences' ? openLinks(w, s.point).find(l => w.get('point', l)!.n === Number(a.lane)) ?? refuse('Pick a lane.') : null; if (lane && s.defences.filter((d: any) => d.lane === lane).length + s.queue.filter((q: any) => q.lane === lane).length >= 3) refuse('Three works to a lane is the limit.');
-  s.queue.push({ kind, row: r.id, lane }); nextModule(w, s); return { msg: s.queue[s.queue.length - 1].job ? `${r.name}: work has started.` : `${r.name} is on the list.`, clip: { event: 'build', seat: 'station' } };
+  const lane = kind === 'defences' && !groupOf(r) ? openLinks(w, s.point).find(l => w.get('point', l)!.n === Number(a.lane)) ?? refuse('Pick a lane.') : null; if (lane && s.defences.filter((d: any) => d.lane === lane).length + s.queue.filter((q: any) => q.lane === lane).length >= 3) refuse('Three works to a lane is the limit.');
+  let at: string | null = lane ? 'lane' : 'away'; if (groupOf(r)) { at = freePlace(s, r); if (a.at) { const p = isPlace(a.at) && placesFor(w, s).find(p => p.id === a.at); if (!p) refuse('There is no such place.'); if (!fits(r, p.group)) refuse(`${r.name} does not go there.`); if (taken(s).has(p.id)) refuse('Something is already there.'); at = p.id; } }
+  s.queue.push({ kind, row: r.id, lane, at }); nextModule(w, s); return { msg: s.queue[s.queue.length - 1].job ? `${r.name}: work has started.` : `${r.name} is on the list.`, clip: { event: 'build', seat: 'station' } };
 });
 export function nextModule(w: World, s: Rec) {
-  const q = s.queue[0]; if (!q || q.job || s.autopilot) return; const r = rowOf(w, q.kind, q.row), bill = w.D.bill(r.materials), short = Object.entries(bill).filter(([g, n]) => (s.stock[g] ?? 0) < n); if (short.length) { q.waits = 'Waiting for ' + short.map(([g, n]) => `${Math.ceil(n - (s.stock[g] ?? 0))} ${w.D.good(g).name.toLowerCase()}`).join(', '); return; }
-  for (const [g, n] of Object.entries(bill)) s.stock[g] -= n; q.paid = bill; q.waits = null; q.job = w.job('module', w.now() + r.hours * HOUR, { station: s.id, player: s.owner, title: `${r.name} on ${s.name}` }).id;
+  const q = s.queue[0]; if (!q || q.job || s.autopilot) return; const r = rowOf(w, q.kind, q.row), { bill, ms } = moduleWork(w, s, r), short = Object.entries(bill).filter(([g, n]) => (s.stock[g] ?? 0) < n); if (short.length) { q.waits = 'Waiting for ' + short.map(([g, n]) => `${Math.ceil(n - (s.stock[g] ?? 0))} ${w.D.good(g).name.toLowerCase()}`).join(', '); return; }
+  for (const [g, n] of Object.entries(bill)) s.stock[g] -= n; q.paid = bill; q.waits = null; q.job = w.job('module', w.now() + ms, { station: s.id, player: s.owner, title: `${r.name} on ${s.name}` }).id;
 }
 onJob('module', (w, j) => {
-  const s = w.get('station', j.station); if (!s) return; settleStation(w, s); const i = s.queue.findIndex((q: any) => q.job === j.id); if (i < 0) return; const [q] = s.queue.splice(i, 1), r = rowOf(w, q.kind, q.row); s[q.kind].push({ id: 'm' + s.mod_n++, row: q.row, ...(q.lane ? { lane: q.lane } : {}) }); sizeUp(w, s);
+  const s = w.get('station', j.station); if (!s) return; settleStation(w, s); const i = s.queue.findIndex((q: any) => q.job === j.id); if (i < 0) return; const [q] = s.queue.splice(i, 1), r = rowOf(w, q.kind, q.row); s[q.kind].push({ id: 'm' + s.mod_n++, row: q.row, ...(q.kind === 'satellites' ? {} : { at: q.at }), ...(q.lane ? { lane: q.lane } : {}) }); sizeUp(w, s);
   const me = w.get('player', s.owner); if (me) { xp(w, me, 'module', q.row, clamp(r.materials / 2000, 0.6, 2.5)); alert(w, me.id, `${r.name} finished on ${s.name}.`, { kind: 'good', screen: 'modules' }); } w.emit('module_built', { player: me, station: s, row: q.row, kind: q.kind }); nextModule(w, s);
 });
 order('module_cancel', (w, me, a) => { const s = myStation(w, me), q = s.queue[Number(a.i)] ?? refuse('That is not on the list.'); if (q.job) { w.drop('job', q.job); for (const [g, n] of Object.entries(q.paid ?? {})) s.stock[g] = (s.stock[g] ?? 0) + Math.floor((n as number) / 2); } s.queue.splice(Number(a.i), 1); nextModule(w, s); return 'Cancelled. Half the materials came back.'; });
 order('module_scrap', (w, me, a) => { const s = myStation(w, me); for (const k of ['modules', 'satellites', 'defences'] as Kind[]) { const i = s[k].findIndex((m: any) => m.id === a.id); if (i < 0) continue; const r = rowOf(w, k, s[k][i].row); if (r.id === 'spacedock' && has(s, 'shipyard')) refuse('The shipyard stands on it.'); if (r.id === 'dock' && s.modules.filter((m: any) => m.row === 'dock').length < 2) refuse('A station needs at least one docking arm.'); s[k].splice(i, 1); for (const [g, n] of Object.entries(w.D.bill(r.materials))) s.stock[g] = (s.stock[g] ?? 0) + Math.floor(n * 0.4); sizeUp(w, s); return `${r.name} taken apart. Some of the materials were saved.`; } return refuse('That is not there.'); });
+
+order('aim_shield', (w, me, a) => { const s = myStation(w, me), c = Number(a.corner); if (!Number.isInteger(c) || c < 0 || c > 3 || a.corner === null || a.corner === '') refuse('Pick a corner.'); if (!s.modules.some((m: any) => m.at === 'ring0')) refuse('There is no shield to point yet.'); s.shield_aim = c; return `The strong side of the shield now covers the ${CORNERS[c]} corner.`; });
 
 // ---- docking control
 export function verdict(w: World, s: Rec, who: { id?: string; name: string; alignment: number; company?: string; bounty: boolean; flagged: boolean }): { answer: 'admit' | 'ask' | 'refuse'; why: string } {
@@ -104,7 +128,7 @@ order('answer_dock', (w, me, a) => {
 // NPC ships use player stations too, under the same standing rules.
 on('npc_arrive', (w, { ship, point }) => {
   const s = w.find('station', s => s.point === point && !s.npc && (s.owner || s.company)); if (!s) return; const side = w.D.t.factions.npc_ships.find((n: any) => n.id === ship.npc); if (!side || ship.side === 'republic') return; settleStation(w, s);
-  if (s.starved || !w.chance(0.25 + s.reputation / 200 + (has(s, 'casino_link') ? 0.15 : 0) - Math.min(0.3, s.fees.dock / 1500))) return; const v = verdict(w, s, { name: ship.name, alignment: ship.align, bounty: !!ship.bounty, flagged: ship.side === 'wanted' }); const o = w.get('player', s.owner);
+  if (s.starved || !w.chance(w.D.rules.npc.station_calls)) return; if (!w.chance(0.25 + s.reputation / 200 + (has(s, 'casino_link') ? 0.15 : 0) - Math.min(0.3, s.fees.dock / 1500))) return; const v = verdict(w, s, { name: ship.name, alignment: ship.align, bounty: !!ship.bounty, flagged: ship.side === 'wanted' }); const o = w.get('player', s.owner);
   if (v.answer !== 'admit') { w.emit('refused', { npc: ship, station: s }); return; } const hull = w.D.row('ships', ship.hull); payStation(w, s, s.fees.dock + Math.round(hull.level * 6), 'dock', `${ship.name} docked`); if (has(s, 'repair') && w.chance(0.2)) { payStation(w, s, Math.round(hull.level * 40 * s.fees.repair / 100), 'repair', `Repairs for ${ship.name}`); w.emit('repaired', { place: s, npc: true, owner: o }); }
   const g = Object.keys(ship.cargo ?? {})[0], P = g && s.policy?.[g]; if (has(s, 'market') && P?.buy && o && (s.stock[g] ?? 0) < P.upto) { const q = Math.min(60, ship.cargo[g], P.upto - (s.stock[g] ?? 0)) | 0, cost = Math.round(q * w.D.good(g).price * 0.95); if (q > 0 && o.credits >= cost) { earn(w, o, -cost, `Bought ${q} ${g} from ${ship.name}`); s.stock[g] = (s.stock[g] ?? 0) + q; ship.cargo[g] -= q; if (ship.cargo[g] < 1) ship.cargo[g] = Math.round(hull.hold * 0.5); } }
   const out = w.D.goods().find(g => s.policy?.[g]?.sell && (s.stock[g] ?? 0) > (s.policy[g].keep ?? 0) + 20); if (has(s, 'market') && out && w.chance(0.5)) { const q = Math.min(80, s.stock[out] - (s.policy[out].keep ?? 0)) | 0, got = Math.round(q * w.D.good(out).price * 1.05); s.stock[out] -= q; payStation(w, s, got, 'trade', `${ship.name} bought ${q} ${out}`); }

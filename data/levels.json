@@ -1,13 +1,13 @@
 { "rows": [
-  { "level": 1, "xp": 0, "captain": "Basic ship", "governor": "Tier 1 planet", "commander": "4 modules", "slots": 4 },
-  { "level": 2, "xp": 200, "captain": "Scout", "governor": "Tier 2", "commander": "6 modules, repair bay", "slots": 6 },
-  { "level": 3, "xp": 700, "captain": "Light trader", "governor": "Tier 3, probes", "commander": "8 modules, storage", "slots": 8 },
-  { "level": 4, "xp": 1600, "captain": "Raider / courier", "governor": "Tier 4, moon mines", "commander": "10 modules, turrets", "slots": 10 },
-  { "level": 5, "xp": 3000, "captain": "Freighter, mix gear freely", "governor": "Tier 5, outposts", "commander": "12 modules, factory, satellite station", "slots": 12 },
-  { "level": 6, "xp": 5000, "captain": "Heavy freighter", "governor": "Tier 6 (Type I)", "commander": "15 modules, spacedock", "slots": 15 },
-  { "level": 7, "worlds": 2, "xp": 8000, "captain": "Frigate", "governor": "Second world", "commander": "18 modules, casino link", "slots": 18 },
-  { "level": 8, "worlds": 2, "xp": 12000, "captain": "Cruiser", "governor": "System works", "commander": "22 modules, shipyard", "slots": 22 },
-  { "level": 9, "worlds": 3, "xp": 17500, "captain": "Heavy cruiser", "governor": "Third world", "commander": "26 modules", "slots": 26 },
+  { "level": 1, "xp": 0, "captain": "Basic ship", "governor": "Tier 1 planet", "commander": "9 modules", "slots": 9 },
+  { "level": 2, "xp": 200, "captain": "Scout, the casino", "governor": "Tier 2, the casino", "commander": "14 modules, repair bay, the casino", "slots": 14 },
+  { "level": 3, "xp": 700, "captain": "Light trader", "governor": "Tier 3, probes", "commander": "17 modules, storage", "slots": 17 },
+  { "level": 4, "xp": 1600, "captain": "Raider / courier", "governor": "Tier 4, moon mines", "commander": "20 modules, turrets", "slots": 20 },
+  { "level": 5, "xp": 3000, "captain": "Freighter, mix gear freely", "governor": "Tier 5, outposts", "commander": "22 modules, factory, satellite station", "slots": 22 },
+  { "level": 6, "xp": 5000, "captain": "Heavy freighter", "governor": "Tier 6 (Type I)", "commander": "24 modules, spacedock", "slots": 24 },
+  { "level": 7, "worlds": 2, "xp": 8000, "captain": "Frigate", "governor": "Second world", "commander": "26 modules, casino link", "slots": 26 },
+  { "level": 8, "worlds": 2, "xp": 12000, "captain": "Cruiser", "governor": "System works", "commander": "28 modules, shipyard", "slots": 28 },
+  { "level": 9, "worlds": 3, "xp": 18600, "captain": "Heavy cruiser", "governor": "Third world", "commander": "29 modules", "slots": 29 },
   { "level": 10, "worlds": 4, "xp": 25000, "captain": "Battleship", "governor": "Fourth world", "commander": "30 modules", "slots": 30 }
 ], "titles": {
   "good": ["Recruit","Hand","Spacer","Warden","Lieutenant","Commander","Marshal","Protector","High Marshal","Founder of the Light"],

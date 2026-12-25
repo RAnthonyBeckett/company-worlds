@@ -28,6 +28,8 @@
     { "id": "orbital", "name": "Call orbital support", "deal": 1.6, "take": 1.0, "beats": [], "rest": 3, "text": "One heavy strike, then three rounds before the next." },
     { "id": "withdraw", "name": "Withdraw", "deal": 0, "take": 0.5, "beats": [], "text": "Break off and save who you can." }
   ],
+  "corner_help": "Stations are attacked at one corner. near and far multiply a gun by where it stands: 2.5 and three times 0.5 average to 1, so the corners together are as strong as the guns add up to. aimed and side do the same job for the shield. spare is an extra shield in a bay. satellite_lost_at is the shield percent at which raiders have shot away the satellite turret.",
+  "corner": { "near": 2.5, "far": 0.5, "aimed": 3, "side": 1.1, "spare": 1, "satellite_lost_at": 50, "mine_most": 1, "drill_ships": 3, "drill_ease": 0.8, "raids_kept": 3, "log_most": 80 },
   "beats_bonus": 1.35,
   "units": [
     { "id": "militia", "name": "Militia", "power": 0.6, "tier": 1 },

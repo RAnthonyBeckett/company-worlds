@@ -24,7 +24,6 @@ The clips are short, silent, recoloured cuts from:
 - The Airship Destroyer (1909), Walter R. Booth
 - The Great Alaskan Mystery (1944), chapter 1
 - The Great Alaskan Mystery (1944), chapter 2
-- The Phantom Empire (1935), chapter 1
 - The Phantom Empire (1935), chapter 10
 - The Phantom Empire (1935), chapter 4
 - The Phantom Empire (1935), chapter 7
@@ -60,4 +59,4 @@ Still pictures and one clip made from these models and maps. They were lit, colo
 
 ## Original art
 
-The other planets, their fly-overs and the jump clips were made for this game. They may be shared as part of the game. Ask before using them elsewhere.
+The other planets, their fly-overs, the star system clip, the station commander's home clip (its passing ships are from the table above), the jump clips and everything on the build screens (the station, its parts, the buildings and the gear, in `art/build`) were made for this game. They may be shared as part of the game. Ask before using them elsewhere.

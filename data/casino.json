@@ -1,7 +1,7 @@
 {
   "_help": "Casino tables. kind says which rules run it. Each bet has pays (what a win returns on top of the stake) and edge (the listed house edge, in percent). roulette: numbers, or choose for a single number. craps: once (total: pays), or until {win, lose}, or line. baccarat: side. Edges come from the public odds of the real games; tests check them.",
   "stake": { "min": 10, "max_per_level": 500, "round_seconds": 20, "seats": 8, "idle_minutes": 30 },
-  "min_tier": 5,
+  "min_tier": 5, "min_level": 2,
   "rows": [
     { "id": "roulette", "name": "Roulette", "kind": "roulette", "button": "Spin", "text": "One wheel, thirty-seven pockets, one of them green.", "zeros": 1, "red": [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36], "bets": [
       { "id": "red", "name": "Red", "numbers": "red", "pays": 1, "edge": 2.70 }, { "id": "black", "name": "Black", "numbers": "black", "pays": 1, "edge": 2.70 },

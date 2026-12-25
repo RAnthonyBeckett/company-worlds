@@ -1,10 +1,16 @@
 // Screens for the commander's seat.
 import { screen, open, act, go, num, text, until, when, N, gauges, homePanels, cr, type Panel } from './screens.ts';
+import { stationPicture } from './build_spots.ts';
 import { mapExtras } from './screens_captain.ts';
 import { stationOf, shipOf, level, title, company, membership, sameSide } from './people.ts';
 import { settleStation, modEffects, stationPower, slotsFor, berths, dockedAt, storage, careOf, canAdd, has, hasBounty, buoyAt } from './station.ts';
 import { settle, canBuild, built } from './planet.ts';
+import { moduleWork } from './pace.ts';
+import { span } from './world.ts';
 import { openLinks } from './map.ts';
+import { stationBuild } from './build_view.ts';
+import { cornerPanels } from './drill.ts';
+import { groupOf } from './places.ts';
 import type { Rec, World } from './world.ts';
 
 const mine = (w: World, me: Rec): Rec | undefined => { const s = stationOf(w, me); if (s) settleStation(w, s); return s; };
@@ -17,7 +23,7 @@ homePanels.push(({ w, me }) => {
 screen('station', ({ w, me, art }) => {
   const s = mine(w, me); if (!s) return lost; const p = stationPower(w, s), here = w.get('point', s.point)!, care = careOf(w, s), below = w.get('planet', s.orbits); if (care) settle(w, care); const inc = Object.entries(s.income ?? {}) as [string, number][];
   return { title: s.name, panels: [
-    { k: 'pic', layers: [art.picture({ station_type: s.orbits ? 'orbital' : 'deep' })], name: `${s.orbits ? 'Orbital station' : 'Deep-space station'}, level ${s.level}`, damage: Math.round(100 - s.hp), slots: [...new Set(s.modules.map((m: any) => m.row))].map((r: any) => w.D.row('modules', r).name) },
+    { k: 'pic', layers: [...stationPicture(s)], name: `${s.orbits ? 'Orbital station' : 'Deep-space station'}, level ${s.level}`, damage: Math.round(100 - s.hp), slots: [...new Set(s.modules.map((m: any) => m.row))].map((r: any) => w.D.row('modules', r).name) },
     { k: 'stats', items: [['Where', `${here.name} (${here.n})`], ['Company', w.get('company', s.company)?.name ?? 'None'], ['Modules', `${s.modules.length} of ${slotsFor(w, level(w, me))}`], ['Power', `${p.make} made, ${p.use} used`], ['Reputation', Math.round(s.reputation)], ['Berths', `${dockedAt(w, s).length} of ${berths(w, s)}`], ['Storage', `${N(storage(w, s))} of each good`], ['In the till', cr(s.till)]], actions: [act('Collect rents', 'station_collect', {}, { off: s.till < 1 ? 'Till is empty' : undefined }), go('Set what you trade', 'market'), act('Rename', 'name_station', {}, { fields: [{ id: 'name', label: 'Name', type: 'text', value: s.name }] })] },
     { k: 'table', title: 'Income so far', head: ['Source', 'Credits'], rows: inc.map(([k, v]) => [({ dock: 'Docking', repair: 'Repairs', trade: 'Trade', rent: 'Rents' } as any)[k] ?? k, cr(v)]), empty: 'Nothing yet. Ships will come.' },
     { k: 'form', title: 'Prices', order: 'fees', fields: [num('dock', 'Docking fee', s.fees.dock, 5000, 0), { id: 'repair', label: 'Repairs, percent of normal', type: 'range', min: 0, max: 400, step: 10, value: s.fees.repair, unit: '%' }, { id: 'hull', label: 'Hulls, percent of Republic price', type: 'range', min: 50, max: 400, step: 5, value: s.fees.hull, unit: '%' }], submit: 'Post them' },
@@ -25,11 +31,12 @@ screen('station', ({ w, me, art }) => {
     ...(below ? [care ? { k: 'cards', title: `Looking after ${care.name}`, items: [{ title: `Tier ${care.tier}`, text: 'A small crew digs and guards until a governor arrives.', meta: [['In store', w.D.rows('goods').filter(g => care.stock[g.id] >= 1).map(g => `${N(care.stock[g.id])} ${g.name.toLowerCase()}`).join(', ') || 'nothing'], ['Building', care.queue.map((q: any) => w.D.row('buildings', q.row).name + (q.waits ? `, ${q.waits.toLowerCase()}` : '')).join('; ') || 'nothing']], actions: [act('Bring stock up', 'care_lift'), act('Send goods down', 'care_send', {}, { fields: [{ id: 'good', label: 'Good', type: 'select', options: w.D.rows('goods').map(g => [g.id, g.name]) }, num('qty', 'How many', 100)] }), ...w.D.rows('buildings').filter(b => ['mines', 'defence', 'factories'].includes(b.column) && !canBuild(w, care, b, me)).map(b => act(`${b.name}${built(care, b.id) ? ` (${built(care, b.id)})` : ''}`, 'care_build', { id: b.id }))] }] } as Panel : { k: 'text', title: `Below: ${below.name}`, lines: [below.status === 'free' ? 'Nobody lives there. A small crew could mine it and build its defences until a governor comes.' : `Held by ${w.get('player', below.owner)?.name ?? 'its own people'}.`], actions: below.status === 'free' ? [act('Send a caretaker crew', 'caretake')] : [] } as Panel] : []),
   ] };
 });
+const asPicture = (id: string): Panel => ({ k: 'text', lines: [], actions: [go('Show the picture', id)] });
 const billText = (w: World, n: number) => Object.entries(w.D.bill(n)).map(([g, q]) => `${N(q)} ${w.D.good(g).name.toLowerCase()}`).join(', ');
 const queuePanel = (w: World, s: Rec): Panel => ({ k: 'table', title: 'Being built', head: ['Work', 'Left', ''], rows: s.queue.map((q: any, i: number) => { const r = q.kind === 'modules' ? w.D.row('modules', q.row) : w.D.t.modules[q.kind].find((x: any) => x.id === q.row); return [r.name, q.job && w.get('job', q.job) ? until(w.get('job', q.job)!.ends_at) : q.waits ?? 'In line', [act('Cancel', 'module_cancel', { i }, { confirm: 'Cancel it? Half the materials come back if work had started.' })]]; }), empty: 'Nothing. The yard is idle.' });
-screen('modules', ({ w, me }) => {
-  const s = mine(w, me); if (!s) return lost; const cards = (kind: any, rows: any[]) => rows.map(r => ({ title: r.name, text: r.text, meta: [billText(w, r.materials), `${r.hours} hours${r.power ? `, power ${r.power > 0 ? '+' : ''}${r.power}` : ''}`], actions: [act('Build', 'module', { id: r.id, kind }, { off: canAdd(w, me, s, kind, r) ?? undefined })] }));
-  return { title: `Modules, ${s.modules.length} of ${slotsFor(w, level(w, me))} slots`, panels: [queuePanel(w, s), { k: 'table', title: 'Fitted', head: ['Module', 'Does', 'Power', ''], rows: [...s.modules.map((m: any) => [m, w.D.row('modules', m.row)]), ...s.satellites.map((m: any) => [m, w.D.t.modules.satellites.find((x: any) => x.id === m.row)])].map(([m, r]: any) => [r.name, r.text, r.power ?? 0, [act('Scrap', 'module_scrap', { id: m.id }, { confirm: `Take the ${r.name.toLowerCase()} apart? About two fifths of the materials come back.`, kind: 'danger' })]]) }, { k: 'cards', title: 'Can be built', items: cards('modules', w.D.rows('modules').filter(r => open(w, me, r))) }, { k: 'cards', title: 'Elsewhere in the system', items: cards('satellites', w.D.t.modules.satellites) }] };
+screen('modules', c => {
+  const { w, me } = c, s = mine(w, me); if (!s) return lost; if (!c.q.list) return { title: `Build, ${s.name}`, panels: [stationBuild(c, s)] }; const cards = (kind: any, rows: any[]) => rows.map(r => ({ title: r.name, text: r.text, meta: [billText(w, moduleWork(w, s, r).materials), `${span(moduleWork(w, s, r).ms)}${r.power ? `, power ${r.power > 0 ? '+' : ''}${r.power}` : ''}`], actions: [act('Build', 'module', { id: r.id, kind }, { off: canAdd(w, me, s, kind, r) ?? undefined })] }));
+  return { title: `Modules, ${s.modules.length} of ${slotsFor(w, level(w, me))} slots`, panels: [asPicture('modules'), queuePanel(w, s), { k: 'table', title: 'Fitted', head: ['Module', 'Does', 'Power', ''], rows: [...s.modules.map((m: any) => [m, w.D.row('modules', m.row)]), ...s.satellites.map((m: any) => [m, w.D.t.modules.satellites.find((x: any) => x.id === m.row)])].map(([m, r]: any) => [r.name, r.text, r.power ?? 0, [act('Scrap', 'module_scrap', { id: m.id }, { confirm: `Take the ${r.name.toLowerCase()} apart? About two fifths of the materials come back.`, kind: 'danger' })]]) }, { k: 'cards', title: 'Can be built', items: cards('modules', w.D.rows('modules').filter(r => open(w, me, r))) }, { k: 'cards', title: 'Elsewhere in the system', items: cards('satellites', w.D.t.modules.satellites) }] };
 });
 screen('docking', ({ w, me }) => {
   const s = mine(w, me); if (!s) return lost; const R = s.rules;
@@ -40,10 +47,11 @@ screen('docking', ({ w, me }) => {
   ] };
 });
 screen('sysdef', ({ w, me }) => {
-  const s = mine(w, me); if (!s) return lost; const e = modEffects(w, s), lanes = openLinks(w, s.point).map(l => w.get('point', l)!), D = w.D.t.modules.defences, b = buoyAt(w, s.point);
+  const s = mine(w, me); if (!s) return lost; const e = modEffects(w, s), lanes = openLinks(w, s.point).map(l => w.get('point', l)!), D = w.D.t.modules.defences.filter((r: any) => !groupOf(r)), b = buoyAt(w, s.point);
   return { panels: [
     { k: 'stats', items: [['Guns', (e.guns ?? 0).toFixed(1)], ['Protection', `+${Math.round((e.defence ?? 0) * 100)}%`], ['Condition', `${Math.round(s.hp)}%`], ['Buoy', b ? (b.on ? 'Watching, defences on' : 'Watching, defences off') : 'None'], ['Kills in this sector, 30 days', (w.get('sector', 'sector-' + s.point)?.kills ?? []).filter((k: any) => w.now() - k.t < 30 * 864e5).length]], actions: b ? [act(b.on ? 'Stand defences down' : 'Turn defences on', 'buoy_switch', { id: b.id })] : [] },
     queuePanel(w, s),
+    ...cornerPanels(w, me, s),
     { k: 'table', title: 'Approach lanes', head: ['Lane from', 'Works', ''], rows: lanes.map(l => [`${l.name} (${l.n})`, s.defences.filter((d: any) => d.lane === l.id).map((d: any) => D.find((x: any) => x.id === d.row).name).join(', ') || 'Open', D.map((r: any) => act(r.name, 'module', { kind: 'defences', id: r.id, lane: l.n }, { off: canAdd(w, me, s, 'defences', r) ?? undefined }))]), note: D.map((r: any) => `${r.name}: ${r.text}`).join(' ') },
     { k: 'form', title: 'Who may be fired on', order: 'fire_rules', fields: [{ id: 'bounty', label: 'Ships with a bounty', type: 'check', value: s.fire.bounty }, { id: 'below', label: 'Alignment below', type: 'range', min: -1001, max: 0, step: 50, value: s.fire.below, hint: 'Far left means nobody' }, { id: 'companies', label: 'These companies or captains', type: 'text', wide: true, value: s.fire.companies.join(', ') }], submit: 'Set', confirm: 'Shooting at passing ships can bring Republic battleships, and every kill in this sector makes it likelier. Your whole company loses trust for it. Set these rules?' },
     { k: 'table', title: 'Ships in the system', head: ['Ship', 'Who', ''], rows: w.where('ship', x => x.point === s.point && !x.moving).slice(0, 40).map(x => { const o = w.get('player', x.owner); return [{ t: x.name, sub: w.D.row('ships', x.hull).name }, o?.name ?? w.D.t.factions.npc_ships.find((n: any) => n.id === x.npc)?.name ?? 'Unknown', x.docked || (o && sameSide(w, o, me)) ? [] : [act('Open fire', 'fire_on', { ship: x.id }, { kind: 'danger', confirm: `Fire on ${x.name}? They may call for help.` })]]; }), empty: 'Nothing on the scope.' },

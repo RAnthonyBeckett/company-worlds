@@ -1,7 +1,7 @@
-{ "_help": "model is a note for the person rendering art. It is never shown to players.", "rows": [
-  { "id": "runabout", "level": 1, "name": "Runabout", "basic": true, "hold": 50, "price": 2500, "tank": 30, "fuel_per_jump": 1, "hull": 100, "shield": 50, "attack": 34, "slots": 2, "troops": 10, "model": "Spaceship 08" },
-  { "id": "scout", "level": 2, "name": "Scout", "hold": 100, "price": 10000, "tank": 40, "fuel_per_jump": 1, "hull": 130, "shield": 70, "attack": 46, "slots": 3, "troops": 15, "model": "Star Sparrow", "layered": false },
-  { "id": "light_trader", "level": 3, "name": "Light Trader", "hold": 250, "price": 30000, "tank": 60, "fuel_per_jump": 2, "hull": 180, "shield": 90, "attack": 56, "slots": 3, "troops": 25, "model": "Sci-Fi Free Transport 3 Set" },
+{ "_help": "model is a note for the person rendering art. It is never shown to players. jump is the share of the ordinary time a jump takes; without it, all of it.", "rows": [
+  { "id": "runabout", "level": 1, "name": "Runabout", "basic": true, "hold": 50, "price": 2500, "tank": 30, "fuel_per_jump": 1, "jump": 0.35, "hull": 100, "shield": 50, "attack": 34, "slots": 2, "troops": 10, "model": "Spaceship 08" },
+  { "id": "scout", "level": 2, "name": "Scout", "hold": 100, "price": 12000, "tank": 40, "fuel_per_jump": 1, "jump": 0.5, "hull": 130, "shield": 70, "attack": 46, "slots": 3, "troops": 15, "model": "Star Sparrow", "layered": false },
+  { "id": "light_trader", "level": 3, "name": "Light Trader", "hold": 250, "price": 30000, "tank": 60, "fuel_per_jump": 2, "jump": 0.75, "hull": 180, "shield": 90, "attack": 56, "slots": 3, "troops": 25, "model": "Sci-Fi Free Transport 3 Set" },
   { "id": "raider", "level": 4, "name": "Raider", "hold": 500, "price": 80000, "tank": 80, "fuel_per_jump": 2, "hull": 230, "shield": 130, "attack": 80, "slots": 4, "troops": 60, "model": "Spaceship Low Poly" },
   { "id": "freighter", "level": 5, "name": "Freighter", "hold": 1200, "price": 200000, "tank": 120, "fuel_per_jump": 4, "hull": 330, "shield": 160, "attack": 86, "slots": 4, "troops": 60, "model": "Lowpoly Spaceship" },
   { "id": "heavy_freighter", "level": 6, "name": "Heavy Freighter", "hold": 3000, "price": 500000, "tank": 200, "fuel_per_jump": 7, "hull": 460, "shield": 210, "attack": 104, "slots": 5, "troops": 80, "model": "2.3K Followers Spaceship" },

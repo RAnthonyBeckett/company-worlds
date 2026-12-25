@@ -304,9 +304,9 @@
    "roles": [
     "planet"
    ],
-   "text": "Probes, moons, outposts",
+   "text": "Survey parties, probes, moons",
    "clip": {
-    "shows": "orbit"
+    "shows": "system"
    }
   },
   {

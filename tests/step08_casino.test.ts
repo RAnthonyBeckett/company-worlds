@@ -30,8 +30,15 @@ const inDoor = (w: any, ...ps: any[]) => w.tx(() => { const s = w.find('station'
 const cash = (w: any, p: any) => fresh(w, 'player', p).credits;
 
 test('the casino opens only where there is a door, and stakes are real credits', () => {
-  const { w } = makeWorld({ seed: 4 }), a = person(w, 'captain'), g = person(w, 'governor'); refuses(() => doIt(w, g, 'sit', { game: 'roulette' }), /tier 5/); w.tx(() => { w.get('planet', fresh(w, 'player', g).planet)!.tier = 5; }); doIt(w, g, 'sit', { game: 'roulette', alone: true }); inDoor(w, a); doIt(w, a, 'sit', { game: 'roulette' });
+  const { w } = makeWorld({ seed: 4 }), a = person(w, 'captain'), g = person(w, 'governor'); refuses(() => doIt(w, g, 'sit', { game: 'roulette' }), /level 2/); w.tx(() => { w.get('planet', fresh(w, 'player', g).planet)!.tier = 5; }); doIt(w, g, 'sit', { game: 'roulette', alone: true }); inDoor(w, a); doIt(w, a, 'sit', { game: 'roulette' });
   refuses(() => doIt(w, a, 'bet', { bet: 'red', stake: 501 }), /most you can stake/); refuses(() => doIt(w, a, 'bet', { bet: 'red', stake: -50 }), /least/); doIt(w, a, 'bet', { bet: 'red', stake: 100 }); assert.equal(cash(w, a), 4900); doIt(w, a, 'unbet'); assert.equal(cash(w, a), 5000); doIt(w, a, 'bet', { bet: 'red', stake: 100 }); doIt(w, a, 'bet', { bet: 'black', stake: 100 }); allScreens(w, a.id); doIt(w, a, 'ready'); assert.ok([5000, 4800].includes(cash(w, a))); allScreens(w, a.id); allScreens(w, g.id);
+});
+test('at level 2 every role gets in from anywhere, and the lounge with it', () => {
+  const { w } = makeWorld({ seed: 4 }); for (const role of ['captain', 'pirate', 'governor', 'commander']) {
+    const p = person(w, role); w.tx(() => { const x = shipOf(w, w.get('player', p.id)!); if (x) { x.docked = null; x.point = w.all('point').find((q: any) => q.kind === 'deep')!.id; } });
+    refuses(() => doIt(w, p, 'sit', { game: 'roulette' }), /level 2/); refuses(() => doIt(w, p, 'say', { to: 'lounge', text: 'hello' }), /level 2/); w.tx(() => { w.get('player', p.id)!.xp = 200; }); doIt(w, p, 'say', { to: 'lounge', text: `hello from a ${role}` }); doIt(w, p, 'sit', { game: 'roulette', alone: true });
+    assert.ok(JSON.stringify(allScreens(w, p.id).casino).length > 100);
+  }
 });
 test('friends at one table share the same spin, and nobody can hold it up for ever', () => {
   const { w, c } = makeWorld({ seed: 4 }), a = person(w, 'captain'), b = person(w, 'pirate'); inDoor(w, a, b); doIt(w, a, 'sit', { game: 'roulette' }); const t = w.all('table')[0].id; doIt(w, b, 'sit', { game: 'roulette', table: t }); doIt(w, a, 'bet', { bet: 'red', stake: 100 }); doIt(w, b, 'bet', { bet: 'red', stake: 100 }); doIt(w, a, 'ready'); assert.equal(cash(w, a), 4900); pass(w, c, 25_000); assert.equal(cash(w, a), cash(w, b)); assert.notEqual(cash(w, a), 4900 + 1); doIt(w, b, 'stand_up'); assert.equal(w.get('table', t)!.seats.length, 1); pass(w, c, 2 * HOUR); assert.equal(w.get('table', t), undefined);

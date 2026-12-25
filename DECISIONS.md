@@ -25,6 +25,7 @@ Small gaps in the spec, how they were filled, and where to change them. These ar
 - NPC ships are kept in fixed shares, so even a small universe always has traders, patrols and somebody wanted.
 - Contract payment is held when it is posted. It comes back if nobody finishes. Megacorps keep at least six contracts on the board.
 - The tutorial pays 500 credits at the end, and can be skipped or replayed.
+- The casino and lounge open to everybody at level 2, from anywhere (`min_level` in `data/casino.json`). A casino door on a port, station or tier 5 world still lets a level 1 player in, and draws ships.
 - Casino games: roulette (one zero), craps, baccarat and six-deck blackjack. Stakes run from 10 credits to 500 times your level. Blackjack has no insurance bet, and players at one table each play their own hand against the dealer.
 - The million-bet check uses the steadier bets of each game. Long shots, such as one number at roulette, swing too much for a million bets to settle within half a point, so every bet is also worked out exactly.
 - With friends at a table, a round starts when everybody with a bet is ready, or 20 seconds after the first one is.
@@ -58,3 +59,71 @@ Small gaps in the spec, how they were filled, and where to change them. These ar
 - An outsider who has taken sphere work keeps the Dyson screen afterwards.
 - The pace of a year assumes a company turns out what the reference table in 6.3 says. Whether real players reach that has not been tested.
 - The game's name and tagline live in `data/game.json` only. The top of README.md is rewritten from it at start.
+
+## The governor's start
+- A colony starts in seconds and stretches out. The first farm takes half a minute, jobs take about an hour by the end of the first day, and the top tier takes about twelve days. A building's time and cost grow with the planet's tier, and its time also with how many there are: `planet.build` in `data/rules.json`, first times and costs in `data/buildings.json`, tier steps in `data/tiers.json`.
+- Worlds dig four times what they did, so the faster climb is fed by the world itself. Food grows at the old rate, so food is still worth carrying.
+- The first governor of a young world lands with 2,600 finished material. A world gives it once, however often it changes hands. A caretaker crew does not get it.
+- Crews are set to dig what a new colony needs on that kind of ground. "Dig for what we are short of" does the same sum again for the next tier and the queue.
+- Doing something for the first time pays experience and money once, outside the daily limit (`data/firsts.json`). Only governors have such a list. This is what keeps level gates from becoming the new wait; experience for the other roles is as it was.
+- Survey parties can go out from the first minute. Each trip in a day takes longer than the last, up to three quarters of an hour. Probes still open at tier 3, which now comes on the first day.
+- "Feed everybody for a week" is a side mission now. The first chapter for governors is three different buildings.
+- A tier step takes part of what the factories make by itself; the rest goes in with "Put in what we have", which is on Home as well as My Planet. If the time runs out first, one alert says so.
+- "Put in what we have" leaves the building queue the materials it still needs.
+- A building or a tier that waits for materials starts or finishes as soon as the factories have made them, not at the turn of the hour.
+- Three kind orders and three harsh ones (`data/decrees.json`). Harsh ones put a colony ahead in the first week or two and cost health, families, calm and alignment. Kind ones cost money, food and a slow day, and pay later. Neither has a cap, and neither is ahead everywhere after a month.
+- An order cannot be given again while it is in force. A holiday also has to wear off first, or calling one every day would be free output.
+- Old saves are brought up to date once, when they open (`src/upgrade.ts`). Old colonies get the new pace, a step under way keeps the share of its time already done, material it no longer needs goes back to the store, a tier 1 colony gets the landing material, and some empty worlds become Earth-like when the map has none.
+- The planet steps take twelve days instead of 110, so the reference company now finishes on day 346, not 370. The system and sphere steps are unchanged. Most of the difference is spent waiting for the commander to reach level 9, which the sphere needs.
+
+## Station defences by corner (2026-12-24)
+- Rob ruled that corners count, that shields and turrets have separate mounts, that there are satellite turrets, that defences work by themselves, and that practice raids are allowed in the two weeks. The rest of this list was chosen for him.
+- A gun counts two and a half times at its own corner and half at the others. The four corners average to what the guns add up to, so four turrets, one on each corner, are exactly as strong as before. The numbers are under `corner` in `data/battle.json`.
+- The shield counts three times on the side it points at and 1.1 times elsewhere. There is one shield mount, so a new station has one shield. It can be pointed elsewhere at any time, even during an attack.
+- Lane works, hangar fighters and satellites at other bodies help at every corner in full, as before. They have `at` set to `lane` or `away`.
+- Turrets, shields and scanners beyond the mounts an old station has stay in bays and count as they did before.
+- An attacker sees turrets, satellite turrets and where the shield points from orbit, and the attack goes to the weakest corner unless they pick one. The names of the weak corners are shown only after a scan. Mines never show, and are not counted when the weakest corner is worked out.
+- Mines take 35% of the first ship's hull when it is the station's equal, more from a smaller ship, less from a bigger one. They can destroy it.
+- A satellite turret at the attacked corner is shot away once the shield is down to half, and has to be built again.
+- A practice raid sends three ships that add up to the station's level, with the troops of an ordinary raid. It uses the station's present condition, and the real rules on a copy.
+- The last three real raids are kept in the station's `raids`, newest first, each with at most 80 log entries. The last practice raid is in `last_drill`.
+- Practice raids are a fifth weaker at levels 1 and 2, so a new station with a satellite turret on every corner wins its first one and a bare one still loses (Claude).
+- The build picture replaces the tables on the station, planet, ship and yard screens. "Show as a list" brings the tables back (Claude).
+- A planet shows one site for each kind of building with a count on it, and one open ring for each kind of ground. A ship shows one mount for each kind of gear (Claude).
+- Satellite stations are drawn at the far corners, and the frame grows as more bays are open (Claude).
+- A practice raid opens the build picture and plays there, with a "Skip to the end" button. The old building clips no longer play over the picture (Claude).
+
+## The works run on cost
+Rob ruled that tiers 7 and 8 and the five sphere stages finish when an enormous bill is delivered, about a year for a strong company, and that sabotage destroys or steals what is there. The rest here was chosen while building it.
+- Measured first: one well-run Earth-like world at tier 6 makes about 65,000 finished materials a day, the middle home system has two worlds, and steady captains add about 30,000. The seven bills come to 65 million (`data/tiers.json`). Played through on real worlds, a strong company finishes on day 338, or 363 when it is hit three times, a typical one on day 530, a single world alone on day 827.
+- Each stage leans on different goods: alloy for the anchor and the ring, composite for the panels, circuitry for the swarm, fuel for the ignition. No kind of world is good at all of them.
+- The yard can place 350,000 a day (`sphere.intake_per_day`). It is there only so that a giant company cannot finish much before six months: five full worlds and endless shipping take 204 days. Nobody else comes near it. Rob, 2026-12-24: "as long as its balanced we can keep it, justified by the size and nearness to the sun." The Dyson screen gives that reason.
+- When the last load is in, the crews need one day to put a stage together. That day is when the last raid comes, and if anything burns in it the day starts over once the material is replaced.
+- What used to change the clock (members, treaties, debts, raids, lost holdings and the rest) now changes how far a delivery goes, by at most a fifth either way. Planet steps still run on time and are as they were.
+- A finished job brings a shipment (captains and pirates) or lowers the bill (governors and commanders) by 0.4% of it, up to a tenth of the bill in one stage. A failed one burns 1 to 3% of what lies at the works. The `fail` part of those rows in `data/missions.json` now only says that failing costs something; the size is `sphere.job_loses`.
+- A finished job against the builders takes 2 to 6% of the yard, and up to half of that goes into the thief's hold. A raid won beside the works burns 5%, taking or destroying the main station 25%, the paid fleet 40% (it was a quarter).
+- The paid attack is priced at 0.75% of the bill's value instead of 10%, because the bills grew fifteen times. It costs about what it did.
+- The time left is worked out from what came in during the last day, for the good that is furthest behind. When something needed is not coming in at all, the screen says there is no end in sight.
+- A world that feeds the works digs for what the works need when its governor asks the foremen to sort it out.
+- An old save part-way through a timed stage carries on from a share of the new bill halfway between the time it had run and the material it had in, and never with less than was delivered.
+- Explosion clips `boom_1` to `boom_3` are cut with clip_cutter's method from Flash Gordon chapter 7, Sky Raiders chapter 1 and Undersea Kingdom chapter 11, all already credited. The cut list is: boom_1 (1.5, fg07 136.95 for 1.7 s); boom_2 (2, sk01 1135.5 for 1.65); boom_3 (1.15, uk11 1145.05 for 1.9, uk11 1148.1 for 1.6, uk11 1152.85 for 1.4, fg07 157.12 for 2).
+- Each role keeps its own skin colours (governors worn yellow, pirates red, stations dark blue); the glass, glow and movement of the approved sample go on top. The sample itself was blue.
+- The world sits right of the middle and the panels keep to the left, so it can be seen on every screen. The wide ones (map, building lists) still take the full width.
+- The picture of the sky is drawn smaller on a machine that cannot keep up, and after that the blur behind the panels goes too.
+- Red stays on for as long as an attack on you has a clock running, a six-hour bombardment included. A company mate calling for help does not turn your screen red.
+- Calm is kept in the browser, for each player name, and not in the save. It starts on when the system asks for less movement.
+- Tips say what a word means and what moves it. They never mention the long goal, because anybody can read the file.
+- Level and how far it is to the next one are in the top bar for every role.
+- There is no daily experience limit up to level 4. From level 5 the first 120 a day count in full and a quarter of the rest does (`xp` in `data/rules.json`).
+- The three smallest ships jump faster than the two minutes a jump takes in bigger ones: 42 seconds, one minute, 90 seconds. Their first trips are then over in minutes.
+- Captains, pirates and commanders each have their own first times, paid once, shown on Home. The governor's list is unchanged.
+- A pirate always has one lone trader near by to rob. The next comes three minutes after a robbery, and later each time in a day. Small ones carry no papers, so the Republic does not send a battleship for them. Alignment, flagged goods and heat work as before.
+- A commander can call in a freighter at any time. It leaves material and food for a fee. The first takes a minute, each later one in the same day a third longer, up to 45 minutes.
+- Modules cost less and take seconds to hours early on, and both grow with the commander's level up to level 6 and with copies. A station has 9 slots at level 1 where it had 4, because slots, not work, were what stopped a commander.
+- New stations buy alloy, composite and circuitry from passing ships by default, up to 1,500 of each.
+- The commander's first chapter asks for three ships, not ten. A scout costs 12,000, not 10,000.
+- Level 9 takes 18,600 experience, not 17,500. Without it the faster start made the reference company finish on day 335; with it, day 345.
+- Trade income is left alone. A lone captain earns about half as much a day after the first week, because the price gaps near by get used up, and the big ships stay months away.
+- A ship that has surrendered no longer calls for help, and ships that arrive in the middle of a round fight with their usual orders. Before this, the round failed with an error.
+- Governors keep their daily experience limit from level 2 on; without it they reached level 3 in 36 minutes while the other roles take hours (Claude, at the merge).
+- The satellite turret and mine cluster take about two minutes to build at level 1, like a station's other first pieces (Claude, at the merge).

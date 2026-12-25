@@ -1,5 +1,6 @@
 // Joining: name, avatar, company code, role, starting place. Passwords are kept only as salted hashes.
 import { scryptSync, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
+import { dropPicture } from './pictures.ts';
 import { World, refuse, type Rec } from './world.ts';
 import { newPlayer, earn, news, seen, order, alert } from './people.ts';
 import { newShip, remember } from './ship.ts';
@@ -50,6 +51,6 @@ export function openSession(w: World, me: Rec): string { const t = randomBytes(2
 export const whoIs = (w: World, token: string | undefined): Rec | undefined => { const p = token ? w.get('player', w.get('session', 'session-' + sha(token))?.player) : undefined; return p && !p.removed ? p : undefined; };
 export const closeSession = (w: World, token: string) => w.tx(() => w.drop('session', 'session-' + sha(token)));
 
-order('avatar', (w, me, a) => { if (!w.D.t.roles.avatars.some((x: any) => x.id === a.avatar)) refuse('Pick a picture.'); me.avatar = a.avatar; return 'Picture changed.'; });
+order('avatar', (w, me, a) => { if (!w.D.t.roles.avatars.some((x: any) => x.id === a.avatar)) refuse('Pick a picture.'); dropPicture(w, me); me.avatar = a.avatar; return 'Picture changed.'; });
 order('battle_defaults', (w, me, a) => { const S = me.settings; if (['shields', 'weapons', 'engines', 'hold'].includes(a.target)) S.target = a.target; if (['press', 'hold', 'evade'].includes(a.posture)) S.posture = a.posture; if (['none', 'jump', 'surrender'].includes(a.special)) S.special = a.special; return 'Saved. These orders are used whenever you do not answer in time.'; });
 order('settings', (w, me, a) => { const S = me.settings; if (a.text !== undefined) S.text = Math.min(200, Math.max(80, Number(a.text) || 100)); if (a.clips !== undefined) S.clips = !!a.clips; if (a.pay_taxes !== undefined) S.pay_taxes = !!a.pay_taxes; if (a.sound !== undefined) S.sound = !!a.sound; return 'Saved.'; });

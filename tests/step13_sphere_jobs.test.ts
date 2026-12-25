@@ -12,6 +12,7 @@ import { handOut } from '../src/sphere_jobs.ts';
 import { finish as endFight } from '../src/fight.ts';
 import { begin as siege, end as endSiege } from '../src/siege.ts';
 import { Art } from '../src/art.ts';
+import { deliver } from '../src/project.ts';
 
 const jobs = (w: any, p: any) => w.where('mission', (m: any) => m.player === p.id && m.job), job = (w: any, p: any, row: string) => jobs(w, p).find((m: any) => m.row === row);
 /** A builder company at sphere stage n, with the works begun (stage 0 is getting ready), and one outsider of each role. */
@@ -73,9 +74,9 @@ test('outsiders of the other roles get their half, and it finishes', () => {
   const { w, out, works } = site(2), g = take(w, out.governor, 'w_outside_governor'), s = take(w, out.commander, 'w_outside_commander'), k = take(w, out.captain, 'supply_sphere'); w.tx(() => { w.emit('made', { player: w.get('player', out.governor.id), good: 'alloy', qty: 700 }); for (let i = 0; i < 30; i++) w.emit('ship_docked', { player: w.get('player', out.commander.id), station: null }); }); assert.equal(g(), undefined); assert.equal(s(), undefined);
   for (let i = 0; i < 9 && k(); i++) { w.tx(() => { const x = shipOf(w, w.get('player', out.captain.id)!)!; Object.assign(x, { docked: works().place_station, point: works().point, cargo: { [Object.keys(works().needs)[0]]: 500 }, cost: {} }); }); doIt(w, out.captain, 'works_give', { company: works().company }); } assert.equal(k(), undefined);
 });
-test('a failed job costs time or materials, never a finished stage', () => {
-  { const { w, c, B, works } = site(3), m = take(w, B.gov, 'w_governor3'); w.tx(() => { works().got = { composite: 10000 }; }); w.tx(() => { const x = m(); x.ends_at = w.now() + HOUR; for (const j of w.where('job', j => j.kind === 'mission' && j.mission === x.id)) w.retime(j, x.ends_at); }); pass(w, c, 2 * HOUR, HOUR); assert.equal(m(), undefined); assert.equal(works().got.composite, 9900); assert.equal(B.co().stages, 2); assert.ok(works()); }
-  { const { w, B, works } = site(3), m = take(w, B.com, 'w_commander3'); w.tx(() => { works().done = 5; w.emit('raided', { players: [], place: B.St(), goal: 'sack', point: B.St().point }); }); assert.equal(m(), undefined); assert.ok(Math.abs(works().done - 4.5) < 0.01); assert.equal(B.co().stages, 2); }
+test('a failed job costs materials, never a finished stage', () => {
+  { const { w, c, B, works } = site(3), m = take(w, B.gov, 'w_governor3'); w.tx(() => { works().got = { composite: 10000 }; }); w.tx(() => { const x = m(); x.ends_at = w.now() + HOUR; for (const j of w.where('job', j => j.kind === 'mission' && j.mission === x.id)) w.retime(j, x.ends_at); }); pass(w, c, 2 * HOUR, HOUR); assert.equal(m(), undefined); assert.equal(works().got.composite, 9850); assert.equal(B.co().stages, 2); assert.ok(works()); }
+  { const { w, B, works } = site(3), m = take(w, B.com, 'w_commander3'); w.tx(() => { works().got = { alloy: 10000 }; w.emit('raided', { players: [], place: B.St(), goal: 'sack', point: B.St().point }); }); assert.equal(m(), undefined); assert.ok(Math.abs(works().got.alloy - 10000 * 0.95 * 0.985) <= 1, 'the raid burned some, and the failed job a little more'); assert.equal(B.co().stages, 2); }
 });
 
 test('the server keeps the Dyson screen to itself until it is earned', async () => {
@@ -102,5 +103,5 @@ test('the Dyson screen shows the time left on this step and no finish date', () 
   const { w, B, works } = site(3); w.tx(() => { const p = works(); for (const g of Object.keys(p.needs)) p.got[g] = p.needs[g]; }); const s = JSON.stringify(allScreens(w, B.cap.id).dyson); assert.ok(s.includes('Left on this step')); assert.ok(s.includes('Your part in it')); assert.ok(!/finish(es)? on|Projected|whole project/i.test(s));
 });
 test('the host is told plainly', () => {
-  const { w, B } = site(3), s = JSON.stringify(hostNotes.map(f => f(w))); assert.match(s, /about one real year/); assert.match(s, /Whole project ends/); assert.ok(s.includes(B.co().name)); assert.match(s, /20\d\d-\d\d-\d\d/); assert.match(readFileSync('README.md', 'utf8'), /about one real year/); assert.match(readFileSync('settings.json', 'utf8'), /one real year/);
+  const { w, B, works } = site(3); w.tx(() => { deliver(w, works(), Object.fromEntries(Object.keys(works().needs).map(g => [g, 20000])), null); }); const s = JSON.stringify(hostNotes.map(f => f(w))); assert.match(s, /about one real year/); assert.match(s, /Whole project ends/); assert.ok(s.includes(B.co().name)); assert.match(s, /20\d\d-\d\d-\d\d/); assert.match(readFileSync('README.md', 'utf8'), /about one real year/); assert.match(readFileSync('settings.json', 'utf8'), /one real year/);
 });

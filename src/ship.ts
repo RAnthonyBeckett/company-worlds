@@ -1,6 +1,7 @@
 // The captain's half of the game: ships, jumps, docks, trade, mining, wrecks, shipyards.
-import { World, refuse, clamp, HOUR, MIN, onJob, on, type Rec } from './world.ts';
+import { World, refuse, clamp, HOUR, MIN, span, onJob, on, type Rec } from './world.ts';
 import { cue, order, orders, earn, spend, cr, xp, align, trust, level, shipOf, alert, owe, profitToDebt, company, pointName, news, sameSide, debtOf } from './people.ts';
+import { jumpSeconds } from './pace.ts';
 import { path, visible, links, distances, placesAt } from './map.ts';
 import { quote, refreshStock, capOf, isPort, wholeNumber, unitPrice } from './market.ts';
 
@@ -64,7 +65,7 @@ function heavyLaunch(w: World, s: Rec) { const p = w.get('planet', s.docked); re
 function jump(w: World, s: Rec, wait: number) {
   const f = fuelNeed(w, s); if (s.tank < f) { s.trip = null; alert(w, s.owner, 'Autopilot stopped: the tank is empty. Buy fuel or ask for a tow.', { kind: 'warn', screen: 'map' }); return; }
   s.tank -= f; s.moving = true;
-  w.job('jump', w.now() + (wait + w.D.rules.travel.seconds_per_jump) * 1000, { ship: s.id, player: s.owner, title: `Jump to ${pointName(w, s.trip.path[s.trip.i + 1])}` });
+  w.job('jump', w.now() + (wait + jumpSeconds(w, s)) * 1000, { ship: s.id, player: s.owner, title: `Jump to ${pointName(w, s.trip.path[s.trip.i + 1])}` });
 }
 onJob('jump', (w, j) => {
   const s = w.get('ship', j.ship); if (!s?.trip) { if (s) s.moving = false; return; }
@@ -94,7 +95,7 @@ order('travel', (w, me, a) => {
   const end = pts.length - 1; const d = a.dock && w.get('station', a.dock)?.point === pts[end] ? a.dock : defaultDock(w, pts[end]); if (d) docks[end] = d;
   if (a.loop) docks[0] = defaultDock(w, pts[0])!;
   launch(w, me, pts, docks, !!a.loop);
-  const secs = end * w.D.rules.travel.seconds_per_jump;
+  const secs = end * jumpSeconds(w, s);
   return { msg: `Charging for ${end} jump${end > 1 ? 's' : ''}. About ${Math.max(1, Math.round(secs / 60))} minute${Math.round(secs / 60) > 1 ? 's' : ''}.`, clip: [{ event: 'jump', phase: 'charge' }, { event: 'jump', phase: 'spike' }], open: 'map' };
 });
 export function toPoint(w: World, v: any): string {
@@ -203,19 +204,29 @@ order('jettison', (w, me, a) => { const s = mine(w, me), g = String(a.good), q =
 order('name_ship', (w, me, a) => { const n = String(a.name ?? '').trim().slice(0, 30); if (n.length < 2) refuse('Give the ship a longer name.'); mine(w, me).name = n; return 'Name painted on.'; });
 
 // ---- mining and wrecks
-export const mineRate = (w: World, s: Rec, rich: number) => { const st = shipStats(w, s); return (10 + 16 * st.mining) * st.level ** 1.4 * rich; };
+/** Units an hour. A plain ship fills its hold in rules.mining.fill_minutes at level 1, and a little slower with each level. */
+export const mineRate = (w: World, s: Rec, rich: number) => { const st = shipStats(w, s), M = w.D.rules.mining; return w.D.row('ships', s.hull).hold / (M.fill_minutes * M.fill_growth ** (st.level - 1)) * 60 * (10 + 16 * st.mining) / 26 * rich; };
+export const fillMinutes = (w: World, s: Rec, rich: number) => clamp(Math.ceil(room(w, s) / mineRate(w, s, rich) * 60), 1, 720);
+const bodyOf = (w: World, s: Rec, id: any) => w.get('point', s.point)?.bodies.find((b: any) => b.id === id && b.kind !== 'moon');
 order('mine', (w, me, a) => {
-  const s = mine(w, me); mustBeFree(w, s); const p = w.need('point', s.point), b = p.bodies.find((b: any) => b.id === a.body && b.kind !== 'moon') ?? refuse('There is nothing like that to mine here.');
-  const hours = clamp(Number(a.hours) || 1, 1, 12); if (room(w, s) < 1) refuse('Your hold is full.'); s.docked = null;
-  s.busy = w.job('mine', w.now() + hours * HOUR, { ship: s.id, player: me.id, body: b.id, hours, title: `Mining ${b.name}` }).id; return { msg: `Mining for ${hours} hour${hours > 1 ? 's' : ''}. It carries on while you are away.`, clip: { shows: 'mine' } };
+  const s = mine(w, me); mustBeFree(w, s); const b = bodyOf(w, s, a.body) ?? refuse('There is nothing like that to mine here.'); if (room(w, s) < 1) refuse('Your hold is full.'); s.docked = null;
+  const minutes = clamp(Number(a.minutes) || (Number(a.hours) || 0) * 60 || fillMinutes(w, s, b.rich), 1, 720);
+  s.busy = w.job('mine', w.now() + minutes * MIN, { ship: s.id, player: me.id, body: b.id, hours: minutes / 60, title: `Mining ${b.name}` }).id; return { msg: `Mining for ${span(minutes * MIN)}. Stop whenever you like and keep what you have.`, clip: { shows: 'mine' } };
 });
-onJob('mine', (w, j) => {
-  const s = w.get('ship', j.ship); if (!s || s.busy !== j.id) return; s.busy = null; const me = w.get('player', j.player)!, b = w.get('point', s.point)?.bodies.find((b: any) => b.id === j.body); if (!b) return;
-  const T = w.D.t.bodies, y = (T.asteroids.find((x: any) => x.id === b.cls) ?? T.giants.find((x: any) => x.id === b.cls)).yield, total = Math.min(room(w, s), Math.round(mineRate(w, s, b.rich) * j.hours * (0.85 + w.rand() * 0.3)));
+/** Puts what was dug into the hold, and says what it was. */
+function dig(w: World, me: Rec, s: Rec, b: any, hours: number): string {
+  const T = w.D.t.bodies, y = (T.asteroids.find((x: any) => x.id === b.cls) ?? T.giants.find((x: any) => x.id === b.cls)).yield, total = Math.min(room(w, s), Math.round(mineRate(w, s, b.rich) * hours * (0.85 + w.rand() * 0.3)));
   const got: string[] = []; for (const [g, share] of Object.entries(y)) { const q = Math.floor(total * (share as number)); if (q > 0) { addCargo(s, g, q, 0); got.push(`${q} ${g}`); } }
-  xp(w, me, 'mine', b.id, clamp(j.hours / 4, 0.3, 1.2)); w.emit('mined', { player: me, qty: total }); alert(w, me.id, `Mining finished: ${got.join(' and ') || 'nothing'} in the hold.`, { kind: 'good', screen: 'scan' });
+  if (got.length) { xp(w, me, 'mine', b.id, clamp(total / shipStats(w, s).hold, 0.1, 1.2)); w.emit('mined', { player: me, qty: total }); } return got.join(' and ') || 'nothing';
+}
+onJob('mine', (w, j) => {
+  const s = w.get('ship', j.ship); if (!s || s.busy !== j.id) return; s.busy = null; const me = w.get('player', j.player)!, b = bodyOf(w, s, j.body); if (!b) return;
+  alert(w, me.id, `Mining finished: ${dig(w, me, s, b, j.hours)} in the hold.`, { kind: 'good', screen: 'scan' });
 });
-order('cancel_ship_job', (w, me) => { const s = mine(w, me); if (!s.busy) refuse('Your ship has no job running.'); w.drop('job', s.busy); s.busy = null; return 'Job stopped. Nothing gained.'; });
+order('cancel_ship_job', (w, me) => {
+  const s = mine(w, me), j = s.busy && w.get('job', s.busy); if (!j) refuse('Your ship has no job running.'); w.drop('job', j.id); s.busy = null;
+  const b = j.kind === 'mine' && bodyOf(w, s, j.body); return b ? `Mining stopped: ${dig(w, me, s, b, Math.min(j.hours, (w.now() - j.started_at) / HOUR))} in the hold.` : 'Job stopped. Nothing gained.';
+});
 order('scan_deep', (w, me) => { const s = mine(w, me); mustBeFree(w, s); s.busy = w.job('scan_deep', w.now() + 3 * MIN, { ship: s.id, player: me.id, title: 'Deep scan' }).id; return 'Scanning. Three minutes.'; });
 onJob('scan_deep', (w, j) => {
   const s = w.get('ship', j.ship); if (!s || s.busy !== j.id) return; s.busy = null; const me = w.get('player', j.player)!, st = shipStats(w, s); let n = 0;
@@ -248,7 +259,7 @@ order('buy_ship', (w, me, a) => {
   const s = newShip(w, me, h.id, p.point, old && !old.name.includes(' is ') && old.named ? old.name : undefined); s.docked = p.id; me.pod = null; s.standing = old?.standing ?? []; s.avoid = old?.avoid ?? [];
   for (const g of Object.keys(cargo)) { const q = Math.min(cargo[g], room(w, s)); if (q > 0) { addCargo(s, g, q, cost[g] * q); if (stolen[g]) s.stolen[g] = Math.min(stolen[g], q); } }
   for (const g of gear) if (w.where('gear_item', x => x.ship === s.id).length < h.slots) g.ship = s.id;
-  w.emit('ship_bought', { player: me, hull: h.id }); return { msg: `The ${h.name} is yours.${debtOf(me) ? ` You owe ${cr(debtOf(me))}, taken from profit.` : ''}`, open: 'ship' };
+  w.emit('ship_bought', { player: me, hull: h.id, level: h.level }); return { msg: `The ${h.name} is yours.${debtOf(me) ? ` You owe ${cr(debtOf(me))}, taken from profit.` : ''}`, open: 'ship' };
 });
 export function podPort(w: World, me: Rec): Rec { return w.get('station', me.pod?.at) ?? refuse('You have no ship and no escape pod on record.'); }
 export const junkStock = (w: World) => { const day = Math.floor(w.now() / (24 * HOUR)), g = w.D.rows('gear').filter(g => !g.commission); return [0, 1, 2, 3, 4].map(i => g[(day * 7 + i * 3) % g.length]).filter((x, i, a) => a.indexOf(x) === i); };

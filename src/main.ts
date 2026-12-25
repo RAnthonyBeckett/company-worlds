@@ -7,6 +7,7 @@ import { createUniverse } from './universe.ts';
 import { Art } from './art.ts';
 import { serve } from './http.ts';
 import { hostDesk, keepBackups } from './host.ts';
+import { upgrade } from './upgrade.ts';
 import { nameGuide } from './title.ts';
 import './game.ts';
 
@@ -19,6 +20,7 @@ if (args.port) S.port = Number(args.port);
 let D: Data; try { D = new Data(join(ROOT, 'data'), S.numbers ?? {}); } catch (e: any) { console.error(e.message); process.exit(1); }
 const w = new World(D, where(S.save_file));
 if (!w.exists) { console.log(`Making a new ${S.size} universe called "${S.universe_name}"...`); createUniverse(w, { name: S.universe_name, size: S.size, expected_players: S.expected_players, seed: S.seed || undefined }); }
+if (upgrade(w)) console.log('This save was made by an older version and has been brought up to date.');
 try { nameGuide(D, join(ROOT, 'README.md')); } catch { /* a missing or read-only guide does not stop the game */ }
 const art = new Art(D, where(S.art_folder)); const list = art.writeShotList();
 const desk = hostDesk(w, art, S, where), app = serve(w, art, { host: desk });

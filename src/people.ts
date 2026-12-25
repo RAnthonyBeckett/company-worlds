@@ -47,10 +47,12 @@ export function xp(w: World, me: Rec, act: string, target = '', scale = 1): numb
   if (me.xp_day?.day !== day) me.xp_day = { day, total: 0, seen: {} };
   const k = act + '|' + target, times = me.xp_day.seen[k] ?? 0; me.xp_day.seen[k] = times + 1;
   let n = (X.act[act] ?? 5) * scale * X.repeat_decay ** times;
-  const room = Math.max(0, X.daily_soft_cap - me.xp_day.total); n = Math.min(n, room) + Math.max(0, n - room) * X.over_cap_share;
-  const before = level(w, me); me.xp_day.total += n; me.xp += n;
-  const now = level(w, me); if (now > before) { const seat = me.seat === 'ship' ? 'captain' : me.seat === 'planet' ? 'governor' : 'commander'; alert(w, me.id, `You are now level ${now}. That opens: ${w.D.t.levels.rows[now - 1][seat]}.`, { kind: 'good', screen: 'record' }); w.emit('level_up', { player: me.id, level: now }); }
-  return n;
+  const room = level(w, me) <= (X.free_to_level_by_seat?.[me.seat] ?? X.free_to_level) ? Infinity : Math.max(0, X.daily_soft_cap - me.xp_day.total); n = Math.min(n, room) + Math.max(0, n - room) * X.over_cap_share;
+  me.xp_day.total += n; gain(w, me, n); return n;
+}
+/** Experience that can only be earned once does not count against the day. */
+export function gain(w: World, me: Rec, n: number) {
+  const before = level(w, me); me.xp += n; const now = level(w, me); if (now > before) { const seat = me.seat === 'ship' ? 'captain' : me.seat === 'planet' ? 'governor' : 'commander'; alert(w, me.id, `You are now level ${now}. That opens: ${w.D.t.levels.rows[now - 1][seat]}.`, { kind: 'good', screen: 'record' }); w.emit('level_up', { player: me.id, level: now }); }
 }
 export function align(w: World, me: Rec, n: number) { const b = me.alignment; me.alignment = clamp(Math.round(b + n), -1000, 1000); if (n < 0 && me.commission) me.commission.fall = (me.commission.fall ?? 0) + (b - me.alignment); }
 export function trust(w: World, who: Rec, n: number) { who.trust = clamp(Math.round((who.trust + n) * 10) / 10, 0, 100); if (n < 0) who.trust_broken = w.now(); }

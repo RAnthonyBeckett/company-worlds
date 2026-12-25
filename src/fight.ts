@@ -5,13 +5,14 @@ import { order, earn, cr, xp, align, trust, level, alert, alertCompany, company,
 import { openLinks, distances } from './map.ts';
 import { mine, mustBeFree, shipStats, room, addCargo, used, incident, sector, learn } from './ship.ts';
 import { effects, settle } from './planet.ts';
-import { modEffects, settleStation } from './station.ts';
+import { modEffects, cornerEffects, settleStation } from './station.ts';
 
 const R = (w: World) => w.D.rules.combat, T = (w: World) => w.D.t.battle;
 export const act_ = (w: World, me: Rec, id: string) => { const a = T(w).acts[id]; align(w, me, a.alignment); if (a.trust) trust(w, me, a.trust); };
 export type Unit = { id: string; side: number; kind: 'ship' | 'place'; ref: string; owner: string | null; name: string; level: number; sh: number; hp?: number; charge: number; gone: string | null; order: any; flown?: boolean; helper?: boolean };
 export const placeLevel = (p: Rec) => p.tier ?? p.level ?? 1;
-export const placeGuns = (w: World, p: Rec): Record<string, number> => (p.modules ? modEffects(w, p) : effects(w, p));
+/** What a place fights with. A station under attack fights with whatever covers the corner they came in at. */
+export const placeGuns = (w: World, p: Rec, corner: number | undefined = p.modules && w.find('siege', g => g.target === p.id)?.corner): Record<string, number> => (!p.modules ? effects(w, p) : corner === undefined ? modEffects(w, p) : cornerEffects(w, p, corner));
 
 /** One shape for anything that can shoot. */
 export function stats(w: World, u: Unit): any {
@@ -74,10 +75,10 @@ export function hitChance(w: World, a: Unit, d: Unit, ao: any, dO: any, evade = 
 function round(w: World, b: Rec) {
   const C = R(w); for (const u of b.units as Unit[]) if (!u.gone && u.kind === 'ship' && !w.get('ship', u.ref)) u.gone = 'destroyed';
   const all = [...live(b, 0), ...live(b, 1)], O = new Map(all.map(u => [u.id, u.order ?? standingOrder(w, b, u)])); let clip = 'exchange';
-  for (const u of all) special(w, b, u, O.get(u.id));
+  for (const u of all) if (!u.gone) special(w, b, u, O.get(u.id));
   const blows: { from: Unit; to: Unit; dmg: number; weapon: any; o: any }[] = [];
   for (const u of all) { if (u.gone) continue; const o = O.get(u.id), foes = live(b, 1 - u.side); if (!foes.length || o.special === 'surrender' || u.charge && o.special === 'jump' && u.owner === null) continue; const f = foes.find(x => x.id === o.foe) ?? foes.sort((x, y) => hullShare(w, x) - hullShare(w, y))[0], st = stats(w, u), wp = st.weapons.find((x: any) => x.id === o.weapon) ?? st.weapons[0];
-    const shots = 1 + (u.flown ? 1 : 0); for (let i = 0; i < shots; i++) { const fighter = i === 1; if (!w.chance(hitChance(w, u, f, o, O.get(f.id), stats(w, f).evade))) { if (!fighter) say(b, `${u.name} fires on ${f.name} and misses.`, 'miss'); continue; } blows.push({ from: u, to: f, dmg: st.attack * st.power * wp.damage * C.damage_scale * (0.85 + w.rand() * 0.3) * (fighter ? C.fighter_damage : 1), weapon: wp, o }); } }
+    const shots = 1 + (u.flown ? 1 : 0); for (let i = 0; i < shots; i++) { const fighter = i === 1; if (!w.chance(hitChance(w, u, f, o, O.get(f.id) ?? standingOrder(w, b, f), stats(w, f).evade))) { if (!fighter) say(b, `${u.name} fires on ${f.name} and misses.`, 'miss'); continue; } blows.push({ from: u, to: f, dmg: st.attack * st.power * wp.damage * C.damage_scale * (0.85 + w.rand() * 0.3) * (fighter ? C.fighter_damage : 1), weapon: wp, o }); } }
   if (!blows.length) clip = 'miss'; else clip = 'hit';
   for (const { from, to, dmg, weapon, o } of blows) {
     if (to.gone) continue; const had = to.sh, toShield = dmg * weapon.shield * (o.target === 'shields' ? 1.2 : 1), took = Math.min(to.sh, toShield); to.sh = Math.round(to.sh - took); const left = dmg * (1 - took / toShield) * weapon.hull * (o.target === 'shields' ? 1 : 0.8); if (left > 0) hurt(w, to, left);

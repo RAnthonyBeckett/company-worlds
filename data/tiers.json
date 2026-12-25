@@ -1,4 +1,4 @@
-{ "rows": [
+{ "_help": "steps: for a planet, how long each climb takes at the normal pace (minutes, hours or days) and its bill. For a system or a sphere there is no clock: materials is the whole bill, and mix is how it is shared between the goods (it must add up to 1). modifiers speed up a planet step, and make a delivery to the works go further or less far.", "rows": [
   { "tier": 1, "name": "Foothold", "k": 0.50, "holds": "planet", "opens": "First mine, first factory" },
   { "tier": 2, "name": "Settled", "k": 0.60, "holds": "planet", "opens": "Housing, clinic, militia" },
   { "tier": 3, "name": "Industrial", "k": 0.70, "holds": "planet", "opens": "Shields, probes, own moons" },
@@ -10,18 +10,18 @@
   { "tier": 9, "name": "Swarm", "k": 1.75, "holds": "system", "opens": "Sphere half built" },
   { "tier": 10, "name": "Type II", "k": 2.00, "holds": "system", "opens": "Sphere complete" }
 ], "steps": [
-  { "id": "t2", "kind": "planet", "to": 2, "name": "Foothold to Settled", "days": 5, "materials": 3600, "ref_ore_per_hour": 100 },
-  { "id": "t3", "kind": "planet", "to": 3, "name": "Settled to Industrial", "days": 15, "materials": 16000, "ref_ore_per_hour": 150 },
-  { "id": "t4", "kind": "planet", "to": 4, "name": "Industrial to Geothermal", "days": 25, "materials": 40000, "ref_ore_per_hour": 225 },
-  { "id": "t5", "kind": "planet", "to": 5, "name": "Geothermal to Orbital", "days": 30, "materials": 73000, "ref_ore_per_hour": 338 },
-  { "id": "t6", "kind": "planet", "to": 6, "name": "Orbital to Type I", "days": 35, "materials": 130000, "ref_ore_per_hour": 516 },
-  { "id": "s7", "kind": "system", "to": 7, "name": "Type I to Multi-world", "days": 40, "materials": 350000, "ref_ore_per_hour": 1200 },
-  { "id": "s8", "kind": "system", "to": 8, "name": "Multi-world to System", "days": 40, "materials": 520000, "ref_ore_per_hour": 1800 },
-  { "id": "d1", "kind": "sphere", "to": 1, "name": "Anchor", "days": 35, "materials": 600000, "ref_ore_per_hour": 2400 },
-  { "id": "d2", "kind": "sphere", "to": 2, "name": "Ring", "days": 35, "materials": 710000, "ref_ore_per_hour": 2800 },
-  { "id": "d3", "kind": "sphere", "to": 3, "name": "Panels", "days": 35, "materials": 810000, "ref_ore_per_hour": 3200 },
-  { "id": "d4", "kind": "sphere", "to": 4, "name": "Swarm", "days": 35, "materials": 910000, "ref_ore_per_hour": 3600 },
-  { "id": "d5", "kind": "sphere", "to": 5, "name": "Ignition", "days": 35, "materials": 1000000, "ref_ore_per_hour": 4000 }
+  { "id": "t2", "kind": "planet", "to": 2, "name": "Foothold to Settled", "minutes": 18, "materials": 700, "ref_ore_per_hour": 400 },
+  { "id": "t3", "kind": "planet", "to": 3, "name": "Settled to Industrial", "hours": 6, "materials": 1200, "ref_ore_per_hour": 600 },
+  { "id": "t4", "kind": "planet", "to": 4, "name": "Industrial to Geothermal", "hours": 20, "materials": 3600, "ref_ore_per_hour": 900 },
+  { "id": "t5", "kind": "planet", "to": 5, "name": "Geothermal to Orbital", "days": 3, "materials": 14000, "ref_ore_per_hour": 1350 },
+  { "id": "t6", "kind": "planet", "to": 6, "name": "Orbital to Type I", "days": 7, "materials": 50000, "ref_ore_per_hour": 2025 },
+  { "id": "s7", "kind": "system", "to": 7, "name": "Type I to Multi-world", "materials": 5000000, "mix": {"alloy": 0.45, "composite": 0.25, "fuel": 0.2, "circuitry": 0.1} },
+  { "id": "s8", "kind": "system", "to": 8, "name": "Multi-world to System", "materials": 7000000, "mix": {"alloy": 0.35, "composite": 0.3, "fuel": 0.2, "circuitry": 0.15} },
+  { "id": "d1", "kind": "sphere", "to": 1, "name": "Anchor", "materials": 9000000, "mix": {"alloy": 0.55, "composite": 0.2, "fuel": 0.15, "circuitry": 0.1} },
+  { "id": "d2", "kind": "sphere", "to": 2, "name": "Ring", "materials": 10000000, "mix": {"alloy": 0.45, "composite": 0.3, "fuel": 0.15, "circuitry": 0.1} },
+  { "id": "d3", "kind": "sphere", "to": 3, "name": "Panels", "materials": 10500000, "mix": {"alloy": 0.2, "composite": 0.45, "fuel": 0.1, "circuitry": 0.25} },
+  { "id": "d4", "kind": "sphere", "to": 4, "name": "Swarm", "materials": 11000000, "mix": {"alloy": 0.25, "composite": 0.2, "fuel": 0.25, "circuitry": 0.3} },
+  { "id": "d5", "kind": "sphere", "to": 5, "name": "Ignition", "materials": 12500000, "mix": {"alloy": 0.2, "composite": 0.15, "fuel": 0.45, "circuitry": 0.2} }
 ], "growth_share": 0.6, "floor": 0.5, "ceiling": 1.5, "modifiers": [
   { "id": "members", "name": "Each extra active member", "each": -0.02, "max": 10 },
   { "id": "all_roles", "name": "All four roles filled", "each": -0.10, "max": 1 },

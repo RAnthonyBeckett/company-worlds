@@ -8,6 +8,13 @@ import { Data } from './data.ts';
 
 export type Rec = { id: string; [k: string]: any };
 export const HOUR = 3600_000, DAY = 24 * HOUR, MIN = 60_000;
+/** Raise this when an old save needs something done to it, and do it in upgrade.ts. */
+export const SAVE_REV = 2;
+/** How long something takes, in words: seconds and minutes while it is short, days when it is long. */
+export const span = (ms: number): string => {
+  let s = Math.max(1, Math.round(ms / 1000)); const n = (v: number, u: string) => `${v} ${u}${v === 1 ? '' : 's'}`; if (s < 60) return n(s, 'second');
+  if (s < 3600) { const m = Math.floor(s / 60); s -= m * 60; return s ? `${m} min ${s} s` : n(m, 'minute'); } let m = Math.round(s / 60); if (m < 1440) { const h = Math.floor(m / 60); m -= h * 60; return m ? `${h} h ${m} min` : n(h, 'hour'); } let h = Math.round(m / 60); const d = Math.floor(h / 24); h -= d * 24; return h ? `${d} d ${h} h` : n(d, 'day');
+};
 export class Refuse extends Error {}
 export const refuse = (m: string): never => { throw new Refuse(m); };
 export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -118,6 +125,8 @@ export class World {
     if (type === 'job' && r.ends_at !== null) this.heap.push(r.ends_at, r.id);
     return r;
   }
+  /** A record of a kind that is only written once has changed after all: write it again with this step. */
+  rewrite(id: string) { this.snap.delete(id); }
   drop(type: string, id: string) { this.table(type).delete(id); }
 
   rand(): number { return nextRandom(this.U as any); }
