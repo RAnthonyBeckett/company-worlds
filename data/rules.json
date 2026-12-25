@@ -1,0 +1,43 @@
+{
+  "_help": "Every number the engine uses that is not a row in another table. Times are named by their unit.",
+  "map": {
+    "sizes": { "small": { "points": 60, "players": 8 }, "medium": { "points": 200, "players": 40 }, "large": { "points": 600, "players": 150 } },
+    "hub_share_min": 0.15, "hub_links": 3, "max_links": 6, "starter_max_jumps_to_port": 6, "starter_extra": 1.25,
+    "deep_space_share": 0.22, "republic_port_share": 0.2, "independent_share": 0.06, "hidden_share": 0.1, "extra_lane_share": 0.32,
+    "npc_planet_share": 0.05, "asteroid_share": 0.6, "derelicts_per_100": 4, "casino_station_share": 0.5, "routes_per_100": 8
+  },
+  "travel": { "seconds_per_jump": 120, "cooldown_quiet_seconds": 5, "cooldown_hot_seconds": 300, "tow_fee_per_jump": 40, "launch_fuel_heavy": 2 },
+  "market": { "floor": 0.5, "ceiling": 1.5, "intercept": 1.5, "recover_share_per_day": 0.05, "port_capacity": 6000, "independent_capacity": 3000, "independent_markup": 1.6, "sell_side_target": 0.85, "buy_side_target": 0.12, "holding_capacity": 20000, "stolen_price": 0.6 },
+  "money": { "start_credits": 5000, "repair_per_hull_point": 6, "repair_per_part_point": 4, "republic_tax_base": 0.02, "republic_tax_per_level": 0.01, "winner_level_rate": 10, "backing_fee": 500, "fine_growth_per_day": 0.02, "fine_patrol_at": 2000, "collector_days": 7, "trade_in_share": 0.5, "independent_ship_markup": 1.6, "station_trade_cut": 0.03, "company_tax_max": 0.25 },
+  "xp": { "daily_soft_cap": 100, "over_cap_share": 0.25, "repeat_decay": 0.7, "act": { "trade": 9, "mine": 8, "build": 14, "make": 5, "tier": 40, "dock": 4, "contract": 14, "mission": 22, "main_mission": 45, "raid": 16, "battle_win": 18, "deliver": 8, "people": 6, "salvage": 9, "probe": 7, "module": 14, "event": 6, "sphere": 60, "defend": 20 } },
+  "planet": {
+    "least_bodies": 3, "base_ore_per_hour": 100, "tier_growth": 1.5, "single_world_max_tier": 6, "ore_per_material": 2, "workers_share": 0.6, "workers_needed_base": 24, "workers_needed_per_tier": 14,
+    "food_per_thousand_per_day": 1, "medicine_per_thousand_per_day": 0.06, "growth_per_day": 0.01, "shrink_per_day": 0.015, "housing_start_factor": 1.5, "tax_per_thousand_per_day": 6,
+    "start_stock": { "food": 3000, "medicine": 200, "metals": 600, "silicates": 400, "volatiles": 300, "rares": 100, "fuel": 100 },
+    "power_base": 30, "power_per_tier": 22, "settle_step_hours": 6, "hours_normal": 9, "queue_max": 8, "native_chance_per_day": 0.01, "accident_chance_per_day": 0.02,
+    "disease_chance_per_day": 0.03, "derelict_chance_per_day": 0.35, "quota_share": 0.15, "quota_days": 30, "quota_fine_share": 0.3, "leave_notice_days": 30, "leave_raid_days": 60, "join_trust": 60, "join_quotas": 2, "strike_unrest": 75
+  },
+  "protection_days": 14,
+  "absence": { "autopilot_days": 14, "takeover_days": 30, "officer_days": 30, "away_max_days": 60 },
+  "invite_days": 7,
+  "company": { "found_cost": 1000, "post_materials": 600 },
+  "station": { "power_base": 20, "capture_hours": 24, "kill_window_days": 30, "help_base": 0.05, "help_per_kill": 0.05, "help_per_member": 0.01, "help_max": 0.95, "wrath_kills": 10, "wrath_fleet_hours": 48, "wrath_quiet_days": 14, "disown_hours": 24, "kill_trust_company": 4, "kill_trust_member": 6, "upkeep_fuel_per_level_day": 6, "upkeep_food_per_level_day": 8, "storage_base": 5000, "casino_points_per_visit": 25 },
+  "combat": {
+    "round_seconds": 60, "damage_scale": 1.6, "npc_raid_chance": 0.02, "npc_raid_angry": 0.06, "choice_hours": 1, "ground_rate": 0.13, "ground_break": 0.15, "militia_per_thousand": 0.25, "hit_base": 0.5, "hit_per_level": 0.05, "posture": 0.15, "hit_min": 0.1, "hit_max": 0.9,
+    "jump_rounds": 2, "jump_clean": 0.6, "jump_fail": 0.3, "jump_damage": 0.1, "jump_hull_loss": 0.4, "engine_loss_on_fail": 35, "planet_extra_rounds": 1,
+    "help_level_gap": 3, "help_cooldown_hours": 24, "help_ships": 2, "part_disable_at": 25, "max_rounds": 30, "fighter_damage": 0.35, "surrender_cargo_share": 0.5,
+    "siege_hours_equal": 6, "siege_tick_minutes": 30, "siege_max_ratio": 2.5, "siege_defence_damage": 0.035, "landing_rounds": 8, "destroy_players": 2, "destroy_level_factor": 3,
+    "sack_share": 0.25, "sack_immunity_hours": 72, "heat_factor": 12, "heat_max_hours": 336, "heat_fleet_base": 0.2, "heat_fleet_step": 0.2, "protection_days": 7, "protection_fee": 1500, "capture_unrest_days": 30
+  },
+  "trust": { "start": 50, "weekly": 1 },
+  "commission": { "alignment": 600, "trust": 60, "attack_chance_per_point": 0.0008, "recover_chance": 0.35 },
+  "pirate_start_alignment": -200,
+  "mission": { "side_minimum": 3, "side_max_open": 9, "scan_hours": 1, "reward_growth": 1.35, "main_reward": 1500, "active_days": 14, "food_days": 3, "relief_units": 60, "newcomer_tellers": 5, "card_chance_per_day": 0.45, "travel_card_chance": 0.035, "quota_warning_days": 7, "danger_cargo_share": 0.25, "quick_minutes": 10 },
+  "contract": { "board_minimum": 6, "board_per_player": 1, "board_supply": 2, "supply_gap_days": 7, "haggle_step": 0.2, "haggle_max": 0.35, "haggle_base": 0.35, "premium": 1.35, "days": 4, "supply_weeks": 4, "ambush_chance": 0.3, "low_trust": 25, "npc_protection_weeks": 4 },
+  "sphere": {
+    "known_tier": 7, "first_system_tier": 8, "readiness_for_attack": 0.8, "attack_hours": 24, "attack_price_share": 0.1, "loss_share": 0.25, "sacrifice_saves": 0.4, "stages": 5, "material_value": 38,
+    "attack_strength_base": 40, "attack_strength_per_stage": 25, "defence_per_ship_level": 3, "defence_per_place_level": 4, "defence_per_gun": 4, "defence_luck": 0.15, "swarm_after_stage": 3, "winner_fee_factor": 2, "winner_raid_factor": 3, "winner_offer_weight": 4, "ready_share": { "works": 0.7, "station": 0.1, "assembly": 0.1, "roles": 0.1 }, "roles_needed": ["captain", "governor", "commander"], "active_days": 7
+  },
+  "npc": { "ships_per_100": 14, "jump_minutes": 9, "lag_skip_hours": 6, "pursuit": 0.1, "pursuit_port": 0.4, "debt_patrol": 0.05, "wanted_days": 30, "megacorp_offer_chance_per_day": 0.25 },
+  "chat": { "max_length": 500, "keep": 200, "per_minute": 20 }
+}

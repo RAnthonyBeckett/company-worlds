@@ -1,0 +1,27 @@
+{
+  "_help": "Casino tables. kind says which rules run it. Each bet has pays (what a win returns on top of the stake) and edge (the listed house edge, in percent). roulette: numbers, or choose for a single number. craps: once (total: pays), or until {win, lose}, or line. baccarat: side. Edges come from the public odds of the real games; tests check them.",
+  "stake": { "min": 10, "max_per_level": 500, "round_seconds": 20, "seats": 8, "idle_minutes": 30 },
+  "min_tier": 5,
+  "rows": [
+    { "id": "roulette", "name": "Roulette", "kind": "roulette", "button": "Spin", "text": "One wheel, thirty-seven pockets, one of them green.", "zeros": 1, "red": [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36], "bets": [
+      { "id": "red", "name": "Red", "numbers": "red", "pays": 1, "edge": 2.70 }, { "id": "black", "name": "Black", "numbers": "black", "pays": 1, "edge": 2.70 },
+      { "id": "odd", "name": "Odd", "numbers": "odd", "pays": 1, "edge": 2.70 }, { "id": "even", "name": "Even", "numbers": "even", "pays": 1, "edge": 2.70 },
+      { "id": "low", "name": "1 to 18", "numbers": [1, 18], "pays": 1, "edge": 2.70 }, { "id": "high", "name": "19 to 36", "numbers": [19, 36], "pays": 1, "edge": 2.70 },
+      { "id": "dozen1", "name": "First dozen", "numbers": [1, 12], "pays": 2, "edge": 2.70 }, { "id": "dozen2", "name": "Second dozen", "numbers": [13, 24], "pays": 2, "edge": 2.70 }, { "id": "dozen3", "name": "Third dozen", "numbers": [25, 36], "pays": 2, "edge": 2.70 },
+      { "id": "number", "name": "One number", "choose": true, "pays": 35, "edge": 2.70 } ] },
+    { "id": "craps", "name": "Craps", "kind": "craps", "button": "Roll", "text": "Two dice, and more opinions than dice.", "bets": [
+      { "id": "pass", "name": "Pass line", "line": "pass", "pays": 1, "edge": 1.41, "text": "7 or 11 wins, 2, 3 or 12 loses, then the point before a 7." }, { "id": "dont", "name": "Do not pass", "line": "dont", "pays": 1, "edge": 1.36, "text": "The other way round. 12 is a draw." },
+      { "id": "field", "name": "Field", "once": { "2": 2, "3": 1, "4": 1, "9": 1, "10": 1, "11": 1, "12": 2 }, "edge": 5.56 }, { "id": "seven", "name": "Any seven", "once": { "7": 4 }, "edge": 16.67 }, { "id": "craps", "name": "Any craps", "once": { "2": 7, "3": 7, "12": 7 }, "edge": 11.11 }, { "id": "yo", "name": "Eleven", "once": { "11": 15 }, "edge": 11.11 }, { "id": "snake", "name": "Two ones", "once": { "2": 30 }, "edge": 13.89 }, { "id": "boxcars", "name": "Two sixes", "once": { "12": 30 }, "edge": 13.89 },
+      { "id": "place4", "name": "4 before 7", "until": { "win": 4, "lose": 7 }, "pays": 1.8, "edge": 6.67 }, { "id": "place5", "name": "5 before 7", "until": { "win": 5, "lose": 7 }, "pays": 1.4, "edge": 4.00 }, { "id": "place6", "name": "6 before 7", "until": { "win": 6, "lose": 7 }, "pays": 1.1666666666666667, "edge": 1.52 }, { "id": "place8", "name": "8 before 7", "until": { "win": 8, "lose": 7 }, "pays": 1.1666666666666667, "edge": 1.52 }, { "id": "place9", "name": "9 before 7", "until": { "win": 9, "lose": 7 }, "pays": 1.4, "edge": 4.00 }, { "id": "place10", "name": "10 before 7", "until": { "win": 10, "lose": 7 }, "pays": 1.8, "edge": 6.67 },
+      { "id": "hard4", "name": "Two twos, before a 7 or an easy 4", "until": { "win": 4, "lose": 7, "hard": true }, "pays": 7, "edge": 11.11 }, { "id": "hard6", "name": "Two threes, before a 7 or an easy 6", "until": { "win": 6, "lose": 7, "hard": true }, "pays": 9, "edge": 9.09 }, { "id": "hard8", "name": "Two fours, before a 7 or an easy 8", "until": { "win": 8, "lose": 7, "hard": true }, "pays": 9, "edge": 9.09 }, { "id": "hard10", "name": "Two fives, before a 7 or an easy 10", "until": { "win": 10, "lose": 7, "hard": true }, "pays": 7, "edge": 11.11 } ] },
+    { "id": "baccarat", "name": "Baccarat", "kind": "baccarat", "button": "Deal", "text": "Closest to nine. You choose a side and then do nothing at all, elegantly.", "decks": 8, "bets": [ { "id": "banker", "name": "Banker", "side": "banker", "pays": 0.95, "edge": 1.06 }, { "id": "player", "name": "Player", "side": "player", "pays": 1, "edge": 1.24 }, { "id": "tie", "name": "Tie", "side": "tie", "pays": 8, "edge": 14.36 } ] },
+    { "id": "blackjack", "name": "Blackjack", "kind": "blackjack", "button": "Deal", "text": "Get to 21, or close enough. The dealer has no opinions and hits on a soft 17.", "decks": 6, "edge": 0.64, "blackjack_pays": 1.5, "max_hands": 4, "bets": [ { "id": "hand", "name": "Your hand", "pays": 1, "edge": 0.64 } ] }
+  ],
+  "crew": [
+    { "id": "gunner", "name": "Nine-Finger Odile", "text": "A gunner who says the tenth was lazy.", "effects": { "attack_share": 0.08 }, "shows": "Attack up 8%", "price": 700, "days": 7 },
+    { "id": "mechanic", "name": "Tosh Varga", "text": "A mechanic who talks to engines. They answer.", "effects": { "evade": 0.04 }, "shows": "4 points harder to hit", "price": 600, "days": 7 },
+    { "id": "navigator", "name": "Sister Kepler", "text": "A navigator, and formerly a nun, or the other way round.", "effects": { "jump": 0.1 }, "shows": "Jump escapes 10 points surer", "price": 650, "days": 7 },
+    { "id": "loader", "name": "Big Anselm", "text": "A loader who packs a hold like a suitcase.", "effects": { "hold_share": 0.08 }, "shows": "Hold up 8%", "price": 500, "days": 7 },
+    { "id": "digger", "name": "Marrow", "text": "A miner of few words. All of them are about rock.", "effects": { "mining": 1 }, "shows": "Mining up one step", "price": 550, "days": 7 }
+  ]
+}

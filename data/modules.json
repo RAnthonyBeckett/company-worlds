@@ -1,0 +1,27 @@
+{ "_help": "Station modules. where: any, orbital or deep. unique: one per station.", "rows": [
+  { "id": "dock", "name": "Docking Arm", "level": 1, "materials": 250, "hours": 5, "power": -2, "effects": { "docks": 4 }, "text": "Four more berths." },
+  { "id": "market", "name": "Market Hall", "level": 1, "materials": 300, "hours": 6, "power": -3, "unique": true, "effects": { "market": 1 }, "text": "Ships can trade here. You keep a cut." },
+  { "id": "power", "name": "Reactor", "level": 1, "materials": 350, "hours": 6, "power": 24, "effects": {}, "text": "More power." },
+  { "id": "storage", "name": "Storage Bay", "level": 1, "materials": 300, "hours": 6, "power": -1, "effects": { "storage": 10000 }, "text": "Ten thousand more units of storage." },
+  { "id": "repair", "name": "Repair Bay", "level": 2, "materials": 700, "hours": 8, "power": -4, "unique": true, "effects": { "repair": 1 }, "text": "Ships can be repaired here, for a fee you set." },
+  { "id": "housing", "name": "Crew Housing", "level": 1, "materials": 300, "hours": 6, "power": -2, "effects": { "crew": 60 }, "text": "Room for sixty more crew. Bigger crews fight and work better." },
+  { "id": "scanner", "name": "Traffic Scanner", "level": 2, "materials": 600, "hours": 8, "power": -3, "unique": true, "effects": { "scan": 2 }, "text": "See declared cargo and spot contraband." },
+  { "id": "shield", "name": "Station Shield", "level": 3, "materials": 1800, "hours": 14, "power": -8, "effects": { "defence": 0.3 }, "text": "Harder to break." },
+  { "id": "turret", "name": "Turret Ring", "level": 4, "materials": 2400, "hours": 16, "power": -6, "effects": { "guns": 0.4 }, "text": "Shoots at whoever you say may be shot at." },
+  { "id": "hangar", "name": "Patrol Hangar", "level": 4, "materials": 3000, "hours": 18, "power": -5, "effects": { "guns": 0.25, "patrol": 1 }, "text": "Patrols that cover every approach lane." },
+  { "id": "factory", "name": "Orbital Factory", "level": 5, "materials": 5000, "hours": 24, "power": -9, "effects": { "refine": 220 }, "text": "Turns 220 stored ore an hour into material." },
+  { "id": "ring_mine", "name": "Belt Mining Pier", "level": 3, "materials": 2500, "hours": 16, "power": -7, "where": "orbital", "effects": { "extra_ore": 60 }, "text": "Sixty ore an hour from the system's belts." },
+  { "id": "spacedock", "name": "Spacedock", "level": 6, "materials": 14000, "hours": 36, "power": -10, "unique": true, "effects": { "spacedock": 1 }, "text": "Room for big hulls. Needed before a shipyard." },
+  { "id": "casino_link", "name": "Casino Link", "level": 7, "materials": 22000, "hours": 36, "power": -8, "unique": true, "effects": { "casino": 1 }, "text": "A door to the one casino. Draws ships." },
+  { "id": "shipyard", "name": "Shipyard", "level": 8, "materials": 40000, "hours": 48, "power": -14, "unique": true, "needs": "spacedock", "effects": { "shipyard": 1 }, "text": "Build and sell hulls." },
+  { "id": "meeting", "name": "Meeting Hall", "level": 2, "materials": 400, "hours": 6, "power": -1, "unique": true, "effects": { "reputation": 1 }, "text": "A proper room for deals. Raises your reputation." },
+  { "id": "sphere_assembly", "name": "Sphere Assembly", "lock": "sphere", "level": 9, "materials": 90000, "hours": 72, "power": -20, "unique": true, "where": "orbital", "effects": { "sphere": 1 }, "text": "Where the sphere's frame is put together." }
+], "satellites": [
+  { "id": "sat_station", "name": "Satellite Station", "level": 5, "materials": 8000, "hours": 36, "effects": { "storage": 8000, "defence": 0.1 }, "text": "A second foothold elsewhere in the system." },
+  { "id": "sat_factory", "name": "Detached Factory", "level": 5, "materials": 9000, "hours": 36, "effects": { "refine": 200 }, "text": "A factory at another body in the system." },
+  { "id": "sat_dock", "name": "Detached Spacedock", "level": 6, "materials": 16000, "hours": 48, "effects": { "docks": 6, "guns": 0.2 }, "text": "More berths, away from the main station." }
+], "defences": [
+  { "id": "minefield", "name": "Minefield", "level": 3, "materials": 900, "hours": 8, "effects": { "guns": 0.15 }, "text": "Hurts anyone hostile who comes in on this lane." },
+  { "id": "lane_turret", "name": "Lane Turret", "level": 4, "materials": 1500, "hours": 10, "effects": { "guns": 0.2 }, "text": "Covers this lane." },
+  { "id": "patrol", "name": "Patrol Picket", "level": 4, "materials": 1200, "hours": 8, "effects": { "guns": 0.1, "defence": 0.05 }, "text": "Watches this lane and answers first." }
+], "start": { "orbital": ["dock", "market", "power"], "deep": ["dock", "market", "power"] }, "start_stock": { "fuel": 400, "food": 400, "alloy": 250, "composite": 180, "circuitry": 80, "metals": 200 } }

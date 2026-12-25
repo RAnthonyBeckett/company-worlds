@@ -1,0 +1,82 @@
+{
+ "_help": "Skins change looks only. when picks the skin: the last row that matches wins. The buttons never move.",
+ "rows": [
+  {
+   "id": "blue",
+   "name": "Republic blue",
+   "colours": {
+    "bg": "#060d18",
+    "panel": "#0c1a2e",
+    "line": "#2b6cb0",
+    "ink": "#e6f0ff",
+    "dim": "#9db7d6",
+    "accent": "#4fb3ff",
+    "good": "#6ee7a8",
+    "warn": "#ffb84d"
+   },
+   "shape": "cut",
+   "font": "system-ui, 'Segoe UI', sans-serif",
+   "when": {
+    "seat": "ship"
+   }
+  },
+  {
+   "id": "red",
+   "name": "Outlaw red and black",
+   "colours": {
+    "bg": "#0d0606",
+    "panel": "#1d0d0b",
+    "line": "#a8361c",
+    "ink": "#ffece4",
+    "dim": "#d3a596",
+    "accent": "#ff7a3d",
+    "good": "#8fe3a0",
+    "warn": "#ffd166"
+   },
+   "shape": "cut",
+   "font": "system-ui, 'Segoe UI', sans-serif",
+   "when": {
+    "seat": "ship",
+    "alignment_below": -150
+   }
+  },
+  {
+   "id": "grunge",
+   "name": "Worn industrial",
+   "colours": {
+    "bg": "#11110d",
+    "panel": "#201f18",
+    "line": "#7d7350",
+    "ink": "#f3eeda",
+    "dim": "#b9b092",
+    "accent": "#e0b341",
+    "good": "#a3d977",
+    "warn": "#ff8f5a"
+   },
+   "shape": "plate",
+   "font": "'Bahnschrift', 'Segoe UI', sans-serif",
+   "when": {
+    "seat": "planet"
+   }
+  },
+  {
+   "id": "dark",
+   "name": "Station dark blue",
+   "colours": {
+    "bg": "#05070d",
+    "panel": "#0e1322",
+    "line": "#39487a",
+    "ink": "#e9ecf8",
+    "dim": "#a3abc7",
+    "accent": "#8fa2ff",
+    "good": "#74dcb4",
+    "warn": "#ffc266"
+   },
+   "shape": "round",
+   "font": "system-ui, 'Segoe UI', sans-serif",
+   "when": {
+    "seat": "station"
+   }
+  }
+ ]
+}

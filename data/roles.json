@@ -1,0 +1,10 @@
+{ "rows": [
+  { "id": "captain", "name": "Captain", "seat": "ship", "text": "Trade, haul, escort and fight from your own ship.", "start": "Earth, a basic ship and 5,000 credits." },
+  { "id": "pirate", "name": "Pirate", "seat": "ship", "text": "The same ship and the same rules, with worse manners. You start a little bad.", "start": "An independent station, a basic ship and 5,000 credits." },
+  { "id": "governor", "name": "Planetary Governor", "seat": "planet", "text": "Run a world: mine it, feed it, build it, defend it.", "start": "A tier 1 colony of the type you pick." },
+  { "id": "commander", "name": "Station Commander", "seat": "station", "text": "Run a station: who docks, what they pay, and who gets shot at.", "start": "A small working station, over a planet or out in deep space." }
+], "avatars": [
+  { "id": "a01", "name": "Human, flight suit" }, { "id": "a02", "name": "Human, officer coat" }, { "id": "a03", "name": "Human, mechanic" }, { "id": "a04", "name": "Human, trader" },
+  { "id": "a05", "name": "Human, hooded" }, { "id": "a06", "name": "Human, elder" }, { "id": "a07", "name": "Alien, tall and pale" }, { "id": "a08", "name": "Alien, scaled" },
+  { "id": "a09", "name": "Alien, four-eyed" }, { "id": "a10", "name": "Alien, armoured" }, { "id": "a11", "name": "Alien, feathered" }, { "id": "a12", "name": "Alien, small and round" }
+] }

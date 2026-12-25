@@ -1,0 +1,27 @@
+// Pulls in every system so its orders, jobs and screens are registered.
+import './people.ts';
+import './ship.ts';
+import './join.ts';
+import './screens_captain.ts';
+import './daily.ts';
+import './project.ts';
+import './planet.ts';
+import './screens_planet.ts';
+import './station.ts';
+import './screens_station.ts';
+import './company.ts';
+import './screens_company.ts';
+import './fight.ts';
+import './siege.ts';
+import './screens_fight.ts';
+import './contracts.ts';
+import './events.ts';
+import './missions.ts';
+import './screens_missions.ts';
+import './casino.ts';
+import './comms.ts';
+import './screens_social.ts';
+import './sphere.ts';
+import './sphere_jobs.ts';
+import './screens_sphere.ts';
+import './screens_news.ts';

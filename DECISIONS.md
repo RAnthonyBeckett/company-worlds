@@ -1,0 +1,60 @@
+# Decisions made while building
+
+Small gaps in the spec, how they were filled, and where to change them. These are the builder's choices, not fixed design rulings.
+
+## Filled gaps
+- Time stands still for the universe while the host has it paused. While the host program is merely closed, time keeps running and catches up at the next start.
+- A finished job that hits a fault is set aside and listed in the host panel, so one bad row can never stop the clock.
+- Hidden points sit in a ring outside known space. Their lanes are never sent to a browser.
+- A company has one lead officer (its founder). Only the lead can remove or lower another officer. If the lead is silent for a month, it passes to the longest-serving active officer, or member if there is none.
+- A world somebody founded, that the company later took over and handed to someone else, counts as "given by the company" for that new person. The world's permanent origin field still never changes.
+- When the last member leaves, the company closes: the treasury goes to that person and its holdings open to new players.
+- Starting again after losing a planet or station gives no second starting grant.
+- A company can build its own small station at a deep-space stop it holds (600 materials from a ship's hold), then hand it out by code.
+- Founding a company costs 1,000 credits, and officers may set a share of members' trade profit, up to 25%.
+- A fight round ends early when everybody still in it has given orders. Otherwise it runs the full 60 seconds.
+- Level in a fight is the ship's level, not the captain's. Reinforcements compare ship levels too.
+- Ships between jumps cannot be attacked; ships that have stopped can. Ships docked at Republic or independent ports are safe.
+- A lost ship: the winner may recover half the cargo, and about a third of the fitted gear changes hands. The rest is gone.
+- A captured world goes to the lead attacker's company, so a captain without a company cannot capture.
+- If the winner of a siege does not choose a result within an hour, the result picked at the start is used, or a sack if that one is not allowed.
+- NPC raiders attack a world or station about once in 50 days, never during starter protection. A world that left the Republic is attacked about three times as often for 60 days.
+- Shields come back at 5% an hour once an attack ends.
+- Mission chapters 1 to 10 open at that level, and finishing one opens the next. Two commander chapters (the dispute and the raid) are set off by the game itself so nobody waits on luck.
+- Event cards that nobody answers take the choice marked `default` in `data/events.json`.
+- NPC ships are kept in fixed shares, so even a small universe always has traders, patrols and somebody wanted.
+- Contract payment is held when it is posted. It comes back if nobody finishes. Megacorps keep at least six contracts on the board.
+- The tutorial pays 500 credits at the end, and can be skipped or replayed.
+- Casino games: roulette (one zero), craps, baccarat and six-deck blackjack. Stakes run from 10 credits to 500 times your level. Blackjack has no insurance bet, and players at one table each play their own hand against the dealer.
+- The million-bet check uses the steadier bets of each game. Long shots, such as one number at roulette, swing too much for a million bets to settle within half a point, so every bet is also worked out exactly.
+- With friends at a table, a round starts when everybody with a bet is ready, or 20 seconds after the first one is.
+- Meeting rooms are joined by comms link, so people do not have to fly to them. A deal signed there can move money, set a truce of up to 30 days, or both.
+- Crew hired at the bar serve seven days, one at a time, ships only.
+- Joint works (tiers 7 and 8) and the sphere belong to one system: the one where the company holds a main station above its own world.
+- A company can build that station from a captain's hold (600 materials), so a company founded by a governor is never stuck without one.
+- Tier 9 is reached after sphere stage 3, tier 10 after stage 5.
+- "80% ready" for the paid attack is 70% joint works, and 10% each for the station, the assembly module and the three seats being active.
+- The incoming fleet has strength 40 plus 25 for each stage. Members' and treaty friends' ships in the system, the station and the worlds there count against it, with 15% luck either way. The Dyson screen shows both numbers.
+- If the fleet wins, the step loses a quarter of its materials and a quarter of the time already worked. Money pooled for an attack that can no longer happen is returned.
+- Simulated reference company: finished on day 370 with no modifiers. The fastest possible with everything maxed is 182.5 days.
+- After a win: higher fee limits, more megacorp offers, three times the raids.
+- New colonies start in systems without a port where possible, because only one station fits in a system.
+- An art pack can carry its own credits in `art/CREDITS.txt`; they appear on the Credits page. Credits in `data/clips.json` show only for slots that are filled.
+- Rankings count trade profit, things built and successful raids. They show names, never locations.
+- Host access beyond this computer is off by default (`bind` 127.0.0.1). The guide tells hosts not to open a router port, because the game uses plain web traffic.
+- (2026-12-24, design change) Chapter 7 for captains and pirates asks for any other ship on your side: company, a friend, or help that answered a call. It used to need a company, and no chapter may.
+- Chapter counts by map size are in `data/missions.json` under `scale`. In a small universe: 6 danger runs, 3 standing orders, 2 places paying, 2 content worlds, 120 dockings in thirty days. Elsewhere the full counts: 10, 5, 6, 3 and 200. A small universe has only three worlds that can pay, and saw 196 to 319 dockings a month in test runs.
+- "Without a miss" for standing orders: a finished order still counts for seven days, so there is time to sign the next. Breaking one starts the month again. The board always keeps at least two standing orders open that ask for no trust.
+- "Danger points" are points with a fight or raid in the last seven days. If there are too few nearby, the game reports raiders near some. A run counts when at least a quarter of a hold is carried through one and then sold.
+- "Content" means morale of 55 or more and unrest of 35 or less. "Above your level" caps at 10, where an equal counts.
+- The bigger rival, the raids and the trouble spots come by themselves on a timer (`start` in `data/missions.json`), so nobody waits on luck. The rival only comes while the captain is playing.
+- "Every world worth settling in your home system" stops at the number of worlds your level allows, and needs at least two. A governor holds 2 worlds at level 7, 3 at 9 and 4 at 10. If nothing is free at home, the nearest open worlds within five jumps can be settled instead, because many small systems have only one.
+- Found while testing: some systems had too few moons and belts for governor chapters 3 and 5. Settling a world now charts an extra belt or two when that is so (`least_bodies` in `data/rules.json`).
+- Sphere missions sit in `data/missions.json` with a `sphere` part. They take no room from side missions, come back a day after being turned down or failed, and end with their stage. A failed one costs a quarter day to a day, or 1 to 2% of the step's materials. Only a job somebody accepted can fail.
+- Outside captains supply 2,000 to 5,000 units, outside governors run hand orders, outside commanders dock the extra traffic. Outside pirates are offered both sides at once.
+- Nobody outside is offered getting-ready work, because the project is not public news yet.
+- The climb from tier 6 to 7 is started on the Company screen, since the Dyson screen is still hidden then. The Sphere Assembly module is hidden with it.
+- Paying for an attack is also a button on the Rankings tab, so it still works for people who cannot see the Dyson screen.
+- An outsider who has taken sphere work keeps the Dyson screen afterwards.
+- The pace of a year assumes a company turns out what the reference table in 6.3 says. Whether real players reach that has not been tested.
+- The game's name and tagline live in `data/game.json` only. The top of README.md is rewritten from it at start.

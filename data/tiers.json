@@ -1,0 +1,38 @@
+{ "rows": [
+  { "tier": 1, "name": "Foothold", "k": 0.50, "holds": "planet", "opens": "First mine, first factory" },
+  { "tier": 2, "name": "Settled", "k": 0.60, "holds": "planet", "opens": "Housing, clinic, militia" },
+  { "tier": 3, "name": "Industrial", "k": 0.70, "holds": "planet", "opens": "Shields, probes, own moons" },
+  { "tier": 4, "name": "Geothermal", "k": 0.77, "holds": "planet", "opens": "Expansion past your own moons" },
+  { "tier": 5, "name": "Orbital", "k": 0.90, "holds": "planet", "opens": "Outposts, satellites, home fleet" },
+  { "tier": 6, "name": "Type I", "k": 1.00, "holds": "planet", "opens": "Top tier for a single world" },
+  { "tier": 7, "name": "Multi-world", "k": 1.25, "holds": "system", "opens": "Joint works" },
+  { "tier": 8, "name": "System", "k": 1.50, "holds": "system", "opens": "May begin the sphere" },
+  { "tier": 9, "name": "Swarm", "k": 1.75, "holds": "system", "opens": "Sphere half built" },
+  { "tier": 10, "name": "Type II", "k": 2.00, "holds": "system", "opens": "Sphere complete" }
+], "steps": [
+  { "id": "t2", "kind": "planet", "to": 2, "name": "Foothold to Settled", "days": 5, "materials": 3600, "ref_ore_per_hour": 100 },
+  { "id": "t3", "kind": "planet", "to": 3, "name": "Settled to Industrial", "days": 15, "materials": 16000, "ref_ore_per_hour": 150 },
+  { "id": "t4", "kind": "planet", "to": 4, "name": "Industrial to Geothermal", "days": 25, "materials": 40000, "ref_ore_per_hour": 225 },
+  { "id": "t5", "kind": "planet", "to": 5, "name": "Geothermal to Orbital", "days": 30, "materials": 73000, "ref_ore_per_hour": 338 },
+  { "id": "t6", "kind": "planet", "to": 6, "name": "Orbital to Type I", "days": 35, "materials": 130000, "ref_ore_per_hour": 516 },
+  { "id": "s7", "kind": "system", "to": 7, "name": "Type I to Multi-world", "days": 40, "materials": 350000, "ref_ore_per_hour": 1200 },
+  { "id": "s8", "kind": "system", "to": 8, "name": "Multi-world to System", "days": 40, "materials": 520000, "ref_ore_per_hour": 1800 },
+  { "id": "d1", "kind": "sphere", "to": 1, "name": "Anchor", "days": 35, "materials": 600000, "ref_ore_per_hour": 2400 },
+  { "id": "d2", "kind": "sphere", "to": 2, "name": "Ring", "days": 35, "materials": 710000, "ref_ore_per_hour": 2800 },
+  { "id": "d3", "kind": "sphere", "to": 3, "name": "Panels", "days": 35, "materials": 810000, "ref_ore_per_hour": 3200 },
+  { "id": "d4", "kind": "sphere", "to": 4, "name": "Swarm", "days": 35, "materials": 910000, "ref_ore_per_hour": 3600 },
+  { "id": "d5", "kind": "sphere", "to": 5, "name": "Ignition", "days": 35, "materials": 1000000, "ref_ore_per_hour": 4000 }
+], "growth_share": 0.6, "floor": 0.5, "ceiling": 1.5, "modifiers": [
+  { "id": "members", "name": "Each extra active member", "each": -0.02, "max": 10 },
+  { "id": "all_roles", "name": "All four roles filled", "each": -0.10, "max": 1 },
+  { "id": "treaties", "name": "Treaty with another company", "each": -0.03, "max": 3 },
+  { "id": "well_kept", "name": "Average health and morale above 80", "each": -0.05, "max": 1 },
+  { "id": "main_mission", "name": "Main mission finished during this step", "each": -0.05, "max": 1 },
+  { "id": "outside_contracts", "name": "Special contracts filled by outsiders", "each": -0.02, "max": 5 },
+  { "id": "raided", "name": "Raided in the last 7 days", "each": 0.05, "max": 4 },
+  { "id": "unrest", "name": "Unrest above half on a company world", "each": 0.05, "max": 1 },
+  { "id": "debt", "name": "Debt to either power", "each": 0.05, "max": 1 },
+  { "id": "lost_holding", "name": "Lost planet or satellite station in the last 30 days", "each": 0.10, "max": 3 },
+  { "id": "low_trust", "name": "Company trust below 25", "each": 0.10, "max": 1 },
+  { "id": "wrath", "name": "Republic wrath", "each": 0.15, "max": 1 }
+] }

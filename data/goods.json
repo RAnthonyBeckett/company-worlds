@@ -1,0 +1,12 @@
+{ "rows": [
+  { "id": "metals", "name": "Metals", "kind": "ore", "price": 10, "becomes": "alloy" },
+  { "id": "silicates", "name": "Silicates", "kind": "ore", "price": 8, "becomes": "composite" },
+  { "id": "volatiles", "name": "Volatiles", "kind": "ore", "price": 12, "becomes": "fuel" },
+  { "id": "rares", "name": "Rares", "kind": "ore", "price": 40, "becomes": "circuitry" },
+  { "id": "alloy", "name": "Alloy", "kind": "material", "price": 30, "bill": 0.4 },
+  { "id": "composite", "name": "Composite", "kind": "material", "price": 26, "bill": 0.25 },
+  { "id": "fuel", "name": "Fuel", "kind": "material", "price": 34, "bill": 0.2 },
+  { "id": "circuitry", "name": "Circuitry", "kind": "material", "price": 110, "bill": 0.15 },
+  { "id": "food", "name": "Food", "kind": "need", "price": 15 },
+  { "id": "medicine", "name": "Medicine", "kind": "need", "price": 60, "made_from": "volatiles" }
+] }

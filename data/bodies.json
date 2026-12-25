@@ -1,0 +1,28 @@
+{ "stars": [
+  { "id": "O", "name": "Blue giant", "weight": 1, "planets": [0, 1], "energy": 1.3 },
+  { "id": "B", "name": "Blue-white star", "weight": 3, "planets": [0, 2], "energy": 1.2 },
+  { "id": "A", "name": "White star", "weight": 7, "planets": [1, 3], "energy": 1.1 },
+  { "id": "F", "name": "Yellow-white star", "weight": 14, "planets": [1, 4], "energy": 1.05 },
+  { "id": "G", "name": "Yellow star", "weight": 24, "planets": [2, 5], "energy": 1 },
+  { "id": "K", "name": "Orange star", "weight": 26, "planets": [2, 5], "energy": 0.95 },
+  { "id": "M", "name": "Red dwarf", "weight": 25, "planets": [1, 4], "energy": 0.85 }
+], "asteroids": [
+  { "id": "C", "name": "Carbon-rich belt", "weight": 5, "yield": { "volatiles": 1 } },
+  { "id": "S", "name": "Stony belt", "weight": 3, "yield": { "silicates": 1 } },
+  { "id": "M", "name": "Metal belt", "weight": 2, "yield": { "metals": 0.85, "rares": 0.15 } }
+], "giants": [
+  { "id": "gas", "name": "Gas giant", "weight": 3, "yield": { "volatiles": 1 } },
+  { "id": "ice_giant", "name": "Ice giant", "weight": 2, "yield": { "volatiles": 1 } }
+], "port_kinds": [
+  { "id": "refinery", "sells": ["alloy", "fuel"], "buys": ["metals", "volatiles", "food"] },
+  { "id": "farm", "sells": ["food", "medicine"], "buys": ["composite", "circuitry", "fuel"] },
+  { "id": "mine", "sells": ["metals", "rares"], "buys": ["food", "medicine", "alloy"] },
+  { "id": "quarry", "sells": ["silicates", "volatiles"], "buys": ["circuitry", "medicine", "food"] },
+  { "id": "works", "sells": ["circuitry", "composite"], "buys": ["rares", "silicates", "alloy"] },
+  { "id": "clinic", "sells": ["medicine", "fuel"], "buys": ["volatiles", "metals", "composite"] }
+], "names_a": ["Ash","Bel","Cor","Dray","El","Far","Gil","Har","Is","Jor","Kel","Lun","Mar","Nor","Or","Pel","Quin","Ros","Sar","Tal","Ul","Ver","Wen","Yar","Zan","Bram","Cass","Dun","Fen","Hol"],
+  "names_b": ["ado","beck","cross","dell","era","fall","gate","haven","ion","kar","lin","mere","nor","os","point","rest","stad","tor","una","vale","wick","yard","mouth","ridge","watch","light"],
+  "deep_names": ["Marker","Relay","Crossing","Drift","Waypost","Anchorage"],
+  "republic_ports": ["Republic Port","Republic Exchange","Republic Depot"],
+  "independent_ports": ["Freehold","Open Dock","Last Light Station","No Questions Station","The Long Table","Quiet Harbour"]
+}

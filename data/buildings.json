@@ -1,0 +1,19 @@
+{ "_help": "column: mines, factories or civic (civic and defence share the third column). materials is the total bill, split by the goods table. hours is the build time.", "rows": [
+  { "id": "mine", "name": "Mine", "column": "mines", "tier": 1, "materials": 300, "hours": 6, "max_per_tier": 1, "power": -4, "effects": { "ore": 0.1 }, "text": "Ten percent more ore of every kind you mine." },
+  { "id": "farm", "name": "Farm Dome", "column": "mines", "tier": 1, "materials": 220, "hours": 5, "max_per_tier": 2, "power": -3, "effects": { "food": 0.35 }, "text": "More food from the same workers." },
+  { "id": "deep_mine", "name": "Deep Rares Mine", "column": "mines", "tier": 3, "materials": 2200, "hours": 16, "max": 3, "power": -10, "effects": { "rares": 0.3 }, "text": "Thirty percent more rares." },
+  { "id": "moon_mine", "name": "Moon Mine", "column": "mines", "tier": 3, "level": 4, "materials": 5000, "hours": 24, "max": 3, "needs": "moon", "power": -8, "effects": { "extra_ore": 40 }, "text": "Forty extra ore an hour from a claimed moon." },
+  { "id": "outpost", "name": "Belt or Giant Outpost", "column": "mines", "tier": 4, "level": 5, "materials": 12000, "hours": 36, "max": 4, "needs": "outpost", "power": -14, "effects": { "extra_ore": 110 }, "text": "A crew working a belt or a giant planet beyond your moons." },
+  { "id": "factory", "name": "Factory", "column": "factories", "tier": 1, "materials": 350, "hours": 6, "max_per_tier": 1, "power": -6, "effects": { "factory": 0.6 }, "text": "Turns ore into material. One factory handles sixty percent of what you mine." },
+  { "id": "pharmacy", "name": "Pharmacy Works", "column": "factories", "tier": 2, "materials": 900, "hours": 10, "max": 4, "power": -5, "effects": { "medicine": 1.5 }, "text": "Turns volatiles into medicine." },
+  { "id": "powerplant", "name": "Power Plant", "column": "factories", "tier": 1, "materials": 400, "hours": 8, "max_per_tier": 2, "power": 26, "effects": {}, "text": "More power for everything else." },
+  { "id": "geothermal", "name": "Geothermal Tap", "column": "factories", "tier": 4, "materials": 9000, "hours": 30, "max": 2, "power": 140, "effects": {}, "text": "The planet's own heat, turned into power." },
+  { "id": "housing", "name": "Housing Block", "column": "civic", "tier": 1, "materials": 260, "hours": 6, "max_per_tier": 3, "power": -2, "effects": { "housing": 30 }, "text": "Room for thirty thousand more people." },
+  { "id": "clinic", "name": "Clinic", "column": "civic", "tier": 2, "materials": 700, "hours": 8, "max_per_tier": 1, "power": -3, "effects": { "health": 6 }, "text": "People get better faster." },
+  { "id": "precinct", "name": "Precinct", "column": "civic", "tier": 2, "materials": 500, "hours": 8, "max_per_tier": 1, "power": -2, "effects": { "order": 7 }, "text": "Less crime without harder policing." },
+  { "id": "park", "name": "Common Garden", "column": "civic", "tier": 2, "materials": 600, "hours": 8, "max_per_tier": 1, "power": -2, "effects": { "morale": 5 }, "text": "Somewhere to go that is not work." },
+  { "id": "militia", "name": "Militia Barracks", "column": "defence", "tier": 2, "materials": 600, "hours": 8, "max_per_tier": 1, "power": -2, "effects": { "troop_cap": 150 }, "text": "Room for 150 more ground troops." },
+  { "id": "shield", "name": "Planet Shield", "column": "defence", "tier": 3, "materials": 3500, "hours": 24, "max_per_tier": 1, "power": -12, "effects": { "defence": 0.25 }, "text": "Bombardment takes longer." },
+  { "id": "satellite", "name": "Defence Satellite", "column": "defence", "tier": 5, "materials": 9000, "hours": 24, "max": 6, "power": -6, "effects": { "guns": 0.3, "defence": 0.1 }, "text": "Shoots back at anyone in orbit." },
+  { "id": "home_fleet", "name": "Home Fleet Wing", "column": "defence", "tier": 5, "materials": 16000, "hours": 36, "max": 4, "power": -6, "effects": { "guns": 0.6 }, "text": "A wing of small ships that never leaves home." }
+] }

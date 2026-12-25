@@ -1,0 +1,14 @@
+{
+  "_help": "Settings for the person hosting. Change a value, save, restart. Your own machine's changes can also go in settings.local.json, which wins over this file. For the host only: the long game is a sphere built around a star, and it takes a company about one real year from its first colony, so plan to keep the universe running that long. Players are not told; they find it by playing. The Host panel, under Host notes, shows how far each company is and when it should finish.",
+  "port": 8090,
+  "bind": "127.0.0.1",
+  "universe_name": "New Horizon",
+  "size": "medium",
+  "expected_players": 12,
+  "seed": 0,
+  "save_file": "saves/universe.db",
+  "art_folder": "art",
+  "backup_every_hours": 24,
+  "backups_kept": 7,
+  "numbers": {}
+}

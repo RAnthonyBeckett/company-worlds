@@ -1,0 +1,371 @@
+{
+ "_help": "Every HUD screen. roles lists the seats that get a button for it; the others open when something happens. clip is the tag search used when the screen opens.",
+ "rows": [
+  {
+   "id": "home",
+   "n": 1,
+   "name": "Home",
+   "roles": [
+    "ship",
+    "planet",
+    "station"
+   ],
+   "text": "The chair",
+   "clip": {
+    "screen": "home"
+   }
+  },
+  {
+   "id": "map",
+   "n": 2,
+   "name": "Jump Map",
+   "roles": [
+    "ship",
+    "planet",
+    "station"
+   ],
+   "text": "Points, routes and danger",
+   "clip": {
+    "event": "jump"
+   }
+  },
+  {
+   "id": "market",
+   "n": 3,
+   "name": "Port and Market",
+   "roles": [
+    "ship",
+    "planet",
+    "station"
+   ],
+   "text": "Buy, sell, repair, refuel",
+   "clip": {
+    "shows": "dock"
+   }
+  },
+  {
+   "id": "missions",
+   "n": 4,
+   "name": "Contracts and Missions",
+   "roles": [
+    "ship",
+    "planet",
+    "station"
+   ],
+   "text": "Work on offer",
+   "clip": {
+    "shows": "street"
+   }
+  },
+  {
+   "id": "event",
+   "n": 5,
+   "name": "Event",
+   "roles": [],
+   "text": "Something needs an answer",
+   "clip": {
+    "event": "card"
+   }
+  },
+  {
+   "id": "comms",
+   "n": 6,
+   "name": "Comms",
+   "roles": [
+    "ship",
+    "planet",
+    "station"
+   ],
+   "text": "Mail, channels and rooms",
+   "clip": {
+    "shows": "room"
+   }
+  },
+  {
+   "id": "company",
+   "n": 7,
+   "name": "Company",
+   "roles": [
+    "ship",
+    "planet",
+    "station"
+   ],
+   "text": "Members, treasury and codes",
+   "clip": {
+    "shows": "room"
+   }
+  },
+  {
+   "id": "casino",
+   "n": 8,
+   "name": "Casino and Lounge",
+   "roles": [
+    "ship",
+    "planet",
+    "station"
+   ],
+   "text": "One casino, many doors",
+   "clip": {
+    "shows": "casino"
+   }
+  },
+  {
+   "id": "battle",
+   "n": 9,
+   "name": "Battle",
+   "roles": [],
+   "text": "Orders, round by round",
+   "clip": {
+    "event": "fight",
+    "result": "exchange"
+   }
+  },
+  {
+   "id": "ground",
+   "n": 10,
+   "name": "Ground Battle",
+   "roles": [],
+   "text": "Orders for the troops",
+   "clip": {
+    "event": "ground"
+   }
+  },
+  {
+   "id": "jobs",
+   "n": 11,
+   "name": "Jobs",
+   "roles": [
+    "ship",
+    "planet",
+    "station"
+   ],
+   "text": "Every running timer",
+   "clip": {
+    "event": "build"
+   }
+  },
+  {
+   "id": "record",
+   "n": 12,
+   "name": "Record",
+   "roles": [
+    "ship",
+    "planet",
+    "station"
+   ],
+   "text": "Level, standing and debts",
+   "clip": {
+    "screen": "record"
+   }
+  },
+  {
+   "id": "news",
+   "n": 13,
+   "name": "News and Rankings",
+   "roles": [
+    "ship",
+    "planet",
+    "station"
+   ],
+   "text": "What everyone can know",
+   "clip": {
+    "shows": "news"
+   }
+  },
+  {
+   "id": "dyson",
+   "n": 14,
+   "name": "Dyson Project",
+   "roles": [
+    "ship",
+    "planet",
+    "station"
+   ],
+   "lock": "sphere",
+   "text": "The works, stage by stage",
+   "clip": {
+    "event": "sphere"
+   }
+  },
+  {
+   "id": "help",
+   "n": 15,
+   "name": "Help and Settings",
+   "roles": [
+    "ship",
+    "planet",
+    "station"
+   ],
+   "text": "Tutorial, text size, credits",
+   "clip": {
+    "screen": "help"
+   }
+  },
+  {
+   "id": "ship",
+   "n": 16,
+   "name": "My Ship",
+   "roles": [
+    "ship"
+   ],
+   "text": "Hull, gear and orders",
+   "clip": {
+    "screen": "ship"
+   }
+  },
+  {
+   "id": "yard",
+   "n": 17,
+   "name": "Shipyard",
+   "roles": [
+    "ship"
+   ],
+   "text": "Hulls and gear",
+   "clip": {
+    "shows": "yard"
+   }
+  },
+  {
+   "id": "scan",
+   "n": 18,
+   "name": "Scan, Mine, Salvage",
+   "roles": [
+    "ship"
+   ],
+   "text": "What is out there",
+   "clip": {
+    "shows": "mine"
+   }
+  },
+  {
+   "id": "raid",
+   "n": 19,
+   "name": "Raid Planner",
+   "roles": [
+    "ship"
+   ],
+   "text": "Targets and tribute",
+   "clip": {
+    "event": "raid"
+   }
+  },
+  {
+   "id": "planet",
+   "n": 20,
+   "name": "My Planet",
+   "roles": [
+    "planet"
+   ],
+   "text": "The colony at a glance",
+   "clip": {
+    "shows": "orbit"
+   }
+  },
+  {
+   "id": "industry",
+   "n": 21,
+   "name": "Build and Industry",
+   "roles": [
+    "planet"
+   ],
+   "text": "Mines, factories, civic",
+   "clip": {
+    "event": "build"
+   }
+  },
+  {
+   "id": "people",
+   "n": 22,
+   "name": "People",
+   "roles": [
+    "planet"
+   ],
+   "text": "Food, work and order",
+   "clip": {
+    "shows": "street"
+   }
+  },
+  {
+   "id": "defence",
+   "n": 23,
+   "name": "Defence",
+   "roles": [
+    "planet"
+   ],
+   "text": "Shields, troops and war",
+   "clip": {
+    "event": "alert"
+   }
+  },
+  {
+   "id": "survey",
+   "n": 24,
+   "name": "System Survey",
+   "roles": [
+    "planet"
+   ],
+   "text": "Probes, moons, outposts",
+   "clip": {
+    "shows": "orbit"
+   }
+  },
+  {
+   "id": "station",
+   "n": 25,
+   "name": "My Station",
+   "roles": [
+    "station"
+   ],
+   "text": "Income and supplies",
+   "clip": {
+    "shows": "dock"
+   }
+  },
+  {
+   "id": "modules",
+   "n": 26,
+   "name": "Modules",
+   "roles": [
+    "station"
+   ],
+   "text": "What the station can do",
+   "clip": {
+    "event": "build"
+   }
+  },
+  {
+   "id": "docking",
+   "n": 27,
+   "name": "Docking Control",
+   "roles": [
+    "station"
+   ],
+   "text": "Who may come aboard",
+   "clip": {
+    "shows": "dock"
+   }
+  },
+  {
+   "id": "sysdef",
+   "n": 28,
+   "name": "System Defence",
+   "roles": [
+    "station"
+   ],
+   "text": "Lanes, guns and patrols",
+   "clip": {
+    "event": "alert"
+   }
+  },
+  {
+   "id": "pod",
+   "n": 29,
+   "name": "Escape Pod",
+   "roles": [],
+   "text": "What was lost, and what next",
+   "clip": {
+    "event": "pod"
+   }
+  }
+ ]
+}

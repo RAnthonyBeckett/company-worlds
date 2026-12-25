@@ -1,0 +1,49 @@
+{
+  "_help": "Fight orders and their numbers. deal and take multiply damage given and received. hit is added to the hit chance.",
+  "targets": [
+    { "id": "shields", "name": "Shields", "text": "Strips shields faster." },
+    { "id": "weapons", "name": "Weapons", "text": "Hurts less, and dulls their guns." },
+    { "id": "engines", "name": "Engines", "text": "Halves their chance of a clean jump." },
+    { "id": "hold", "name": "Hold", "text": "Breaks the lock on their cargo." }
+  ],
+  "postures": [
+    { "id": "press", "name": "Press", "hit": 0.15, "hit_by": 0.15 },
+    { "id": "hold", "name": "Hold", "hit": 0, "hit_by": 0 },
+    { "id": "evade", "name": "Evade", "hit": -0.15, "hit_by": -0.15 }
+  ],
+  "specials": [
+    { "id": "none", "name": "Nothing special" },
+    { "id": "jump", "name": "Charge a jump out" },
+    { "id": "help", "name": "Call for help" },
+    { "id": "company", "name": "Call the company fleet" },
+    { "id": "fighters", "name": "Launch fighters", "needs": "fighters" },
+    { "id": "demand", "name": "Demand their cargo" },
+    { "id": "surrender", "name": "Offer surrender" }
+  ],
+  "ground_orders": [
+    { "id": "hold", "name": "Hold", "deal": 1.0, "take": 1.0, "beats": [], "text": "Steady." },
+    { "id": "push", "name": "Push", "deal": 1.35, "take": 1.2, "beats": ["hold"], "text": "Hits hard and gets hit. Beats Hold, loses to Dig in." },
+    { "id": "flank", "name": "Flank", "deal": 1.15, "take": 1.0, "beats": ["dig_in"], "text": "Goes around. Beats Dig in, loses to Push." },
+    { "id": "dig_in", "name": "Dig in", "deal": 0.7, "take": 0.6, "beats": ["push"], "text": "Buys time. Beats Push, loses to Flank." },
+    { "id": "orbital", "name": "Call orbital support", "deal": 1.6, "take": 1.0, "beats": [], "rest": 3, "text": "One heavy strike, then three rounds before the next." },
+    { "id": "withdraw", "name": "Withdraw", "deal": 0, "take": 0.5, "beats": [], "text": "Break off and save who you can." }
+  ],
+  "beats_bonus": 1.35,
+  "units": [
+    { "id": "militia", "name": "Militia", "power": 0.6, "tier": 1 },
+    { "id": "infantry", "name": "Infantry", "power": 1.0, "tier": 1 },
+    { "id": "armour", "name": "Armour", "power": 1.6, "tier": 4 },
+    { "id": "mechs", "name": "Mechs", "power": 2.4, "tier": 6 }
+  ],
+  "unit_mix": [[1], [0.75, 0.25], [0.6, 0.25, 0.15]],
+  "results": [
+    { "id": "sack", "name": "Sack it", "alignment": -20, "trust": -5, "text": "Take up to a quarter of the stock. It lives, and can be raided again.", "act": "sacked" },
+    { "id": "protection", "name": "Protection deal", "alignment": -5, "trust": 0, "text": "They pay you every week. You can never attack them while it lasts.", "act": "put under protection" },
+    { "id": "capture", "name": "Capture", "alignment": -60, "trust": -15, "text": "Your company gets it, damaged, with a month of resentment.", "act": "captured" },
+    { "id": "destroy", "name": "Destroy", "alignment": -300, "trust": -40, "text": "One-time salvage. The Republic will hunt you. Needs two captains and three times its level in ships.", "act": "destroyed" }
+  ],
+  "acts": {
+    "kill_wanted": { "alignment": 15, "trust": 0 }, "kill_good": { "alignment": -40, "trust": -5 }, "rob": { "alignment": -15, "trust": -1 }, "break_protection": { "alignment": -20, "trust": -30 }, "break_contract": { "alignment": -10, "trust": -15 }, "finish_contract": { "alignment": 0, "trust": 2 }
+  },
+  "help_hulls": { "republic": { "escort": ["scout", "raider", "frigate"], "heavy": "battleship" }, "dark": { "escort": ["raider", "frigate", "cruiser"], "heavy": "battleship" } }
+}
