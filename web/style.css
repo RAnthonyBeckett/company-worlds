@@ -1,3 +1,4 @@
+@import url("system.css");
 :root{color-scheme:dark;--bg:#060d18;--panel:#0c1a2e;--line:#2b6cb0;--ink:#e6f0ff;--dim:#9db7d6;--accent:#4fb3ff;--good:#6ee7a8;--warn:#ffb84d;--font:system-ui,'Segoe UI',sans-serif;--r:3px;--scale:1}
 *{box-sizing:border-box}
 html{font-size:calc(17px*var(--scale))}
@@ -13,7 +14,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);border-r
 input[type=number]{width:8.5rem}input[type=range]{padding:0;width:14rem;accent-color:var(--accent)}
 h1,h2,h3{margin:0;font-weight:600;text-wrap:balance}h2{font-size:1.2rem}h3{font-size:1rem;color:var(--accent)}
 .dim{color:var(--dim)}.num{font-variant-numeric:tabular-nums}
-#hud{display:grid;height:100vh;gap:6px;padding:6px;grid-template:"top top top" auto "left view right" minmax(0,1fr) "bottom bottom bottom" auto/13.6rem minmax(0,1fr) 16.5rem;position:relative;z-index:1;background:var(--art-backdrop,none) center/cover}
+#hud{display:grid;height:100vh;gap:6px;padding:6px;grid-template:"top top top" auto "left view right" minmax(0,1fr) "bottom bottom bottom" auto/var(--menuWidth,13.6rem) minmax(0,1fr) var(--alertWidth,16.5rem);position:relative;z-index:1;background:var(--art-backdrop,none) center/cover}
 [data-shape=cut] :is(.box,#screen>.panel){clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 [data-shape=plate]{--r:0px}[data-shape=plate] :is(.box,#screen>.panel){border-top-width:3px}
 [data-shape=round]{--r:9px}
@@ -65,6 +66,11 @@ video,.fill{width:100%;height:100%;object-fit:contain;display:block}
 form .field{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:.35rem 0}form .field>label{min-width:9rem}form .out{min-width:3.4rem}.hint{font-size:.95rem;color:var(--dim)}
 .ask{display:inline-flex;gap:.4rem;flex-wrap:wrap;align-items:end;border:1px solid var(--accent);padding:.35rem .5rem;border-radius:var(--r)}.ask label{display:flex;flex-direction:column;font-size:.95rem;color:var(--dim)}
 .tabs{display:flex;flex-wrap:wrap;gap:.3rem}.tabs [aria-selected=true]{border-color:var(--accent);border-bottom-width:3px;font-weight:600}
+@media(min-width:901px){
+ #hud:has(.k-map) #view{position:fixed;inset:.6rem;z-index:12;background:var(--bg);padding:.5rem}
+ #screen:has(.k-map)>header{width:100%}
+ #screen .k-map .map{height:73vh;margin-top:.5rem}
+}
 .map{position:relative;height:min(52vh,34rem);border:1px solid var(--line);background:#02050a;touch-action:none}.map svg{width:100%;height:100%;cursor:grab}.map .tools{position:absolute;right:.4rem;top:.4rem;display:flex;gap:.3rem}
 .map .lane{stroke:var(--line);stroke-opacity:.55;stroke-width:.45}.map .lane.on{stroke:var(--accent);stroke-opacity:1;stroke-width:1.3}.map .pt{fill:var(--dim);cursor:pointer}.map .pt.known{fill:var(--ink)}.map .pt.own{fill:var(--good)}.map .pt.here{fill:var(--accent)}.map .halo{fill:var(--accent);opacity:.16}.map .ringed{fill:none;stroke:var(--accent);stroke-width:.7}.map text{fill:var(--ink);font-size:2.4px;pointer-events:none}.map .mk{font-weight:700;fill:#04101f;font-size:2.6px;text-anchor:middle}.map .hot{fill:none;stroke:var(--warn);stroke-width:.6;stroke-dasharray:1.2 .8}
 .chat{border:1px solid var(--line);max-height:17rem;overflow:auto;padding:.5rem;display:flex;flex-direction:column-reverse}.chat p{margin:.1rem 0;overflow-wrap:anywhere}
@@ -122,6 +128,9 @@ body.building #view{grid-column:1/-1;grid-row:2}body.building :is(#left,#right){
 body.building #left{transform:translateX(calc(-100% + 1.4rem))}body.building #right{transform:translateX(calc(100% - 1.4rem))}body.building :is(#left,#right):is(:hover,:focus-within){transform:none;background-color:var(--panel)}
 body.building #screen{padding:0 1.9rem}body.building #screen>.panel.k-build{width:100%;min-height:100%;margin:0;padding:0;background:none;border:0;clip-path:none;box-shadow:none;backdrop-filter:none}body.building #screen>.panel.k-build::before{display:none}
 }
+@media(min-width:901px){#hud.swapSides{grid-template-areas:"top top top" "right view left" "bottom bottom bottom";grid-template-columns:var(--alertWidth) minmax(0,1fr) var(--menuWidth)}}
+#left button.hudDoor,button.hudReset{background:#081526;color:#fff;border:1px solid #c4def3}
+button.danger,.alert.danger,#top .debt{color:#ff7378;border-color:#ff4854}
 @media (max-width:900px){body{overflow:auto;height:auto}#hud{height:auto;min-height:100vh;grid-template:"top" auto "view" auto "bottom" auto "left" auto "right" auto/minmax(0,1fr)}#left{flex-direction:row;flex-wrap:wrap}#left,#right{max-height:none}#screen{overflow:visible;padding:0}#view{overflow:visible}#screen>header{top:0;width:100%}#screen>.panel{min-width:0;width:100%}#stage{width:100%}.bar{grid-template-columns:1fr auto;gap:.1rem .6rem;margin:.45rem 0}.bar .track{grid-row:2;grid-column:1/-1}.bar .why{grid-column:1/-1;margin:0}:is(.box,#screen>.panel,#screen>header){backdrop-filter:none!important}.box:not(#view),#screen>.panel{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 13%,transparent),transparent 45%),color-mix(in srgb,var(--bg) 82%,transparent)}#say{font-size:1.4rem}#top{gap:.5rem 1.1rem}#top .lv{width:8rem}#bottom,.gauges{flex-wrap:wrap}.quick button{min-height:2.6rem}#screen{max-height:none}#top .push{margin-left:0}}
 /* pictures people brought themselves */
 img.mine{width:8rem;height:8rem;object-fit:contain;display:block;margin:.3rem 0 .5rem}img.face{width:1.9rem;height:1.9rem;object-fit:cover;vertical-align:middle;margin-right:.5rem;border-radius:3px}img.crest{width:1.5rem;height:1.5rem;object-fit:contain;vertical-align:middle;margin-left:.4rem}
@@ -133,3 +142,4 @@ img.mine{width:8rem;height:8rem;object-fit:contain;display:block;margin:.3rem 0 
 .notices{columns:16rem;column-gap:1rem}.notices p{break-inside:avoid;margin:0 0 .6rem;padding:.4rem .6rem;border-left:2px solid var(--line);overflow-wrap:anywhere}.notices .dim{display:block;font-size:.85rem}
 .shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.6rem}.trophy{text-align:center;padding:.6rem .4rem;border-bottom:5px solid color-mix(in srgb,var(--accent) 45%,#4a3418)}.trophy>*{display:block}.trophy i{width:2rem;height:2.2rem;margin:0 auto .3rem;background:#9aa6b2;clip-path:polygon(8% 0,92% 0,84% 45%,58% 62%,58% 82%,80% 90%,80% 100%,20% 100%,20% 90%,42% 82%,42% 62%,16% 45%)}.trophy.gold i{background:#e8b93c}.trophy.none i{opacity:.25}.trophy.none b{opacity:.55}.trophy .dim{font-size:.85rem}
 .poster .face .mini span{color:#5a4020}
+

@@ -41,7 +41,7 @@ test('the page takes its scripts and tips from the host, and nothing else from w
 });
 
 test('the screen reacts to money, a level and an attack, and Calm keeps it still', { skip: !EXE && 'no Chrome or Edge here', timeout: 45_000 }, async () => {
-  const { w } = makeWorld(), { app, base } = await live(w), dir = mkdtempSync(join(tmpdir(), 'look-')), p = person(w, 'governor', { name: 'Looker' }), b = spawn(EXE!, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--mute-audio', 'about:blank'], { stdio: 'ignore' }); let ws: WebSocket | undefined;
+  const { w } = makeWorld(), { app, base } = await live(w), dir = mkdtempSync(join(tmpdir(), 'look-')), p = person(w, 'governor', { name: 'Looker' }), b = spawn(EXE!, ['--headless=new','--disable-gpu','--disable-webgl', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--mute-audio', 'about:blank'], { stdio: 'ignore' }); let ws: WebSocket | undefined;
   try {
     let L: string[] = []; for (let i = 0; i < 80 && L.length < 2; i++) { await sleep(150); try { L = readFileSync(join(dir, 'DevToolsActivePort'), 'utf8').split('\n'); } catch { /* not up yet */ } } ws = new WebSocket(`ws://127.0.0.1:${L[0].trim()}${L[1].trim()}`); await new Promise(r => { ws!.onopen = r; });
     let id = 0; const wait = new Map<number, (r: any) => void>(); ws.onmessage = e => { const m = JSON.parse(String(e.data)); wait.get(m.id)?.(m); }; const cmd = (method: string, params: any = {}, sessionId?: string) => new Promise<any>(ok => { wait.set(++id, ok); ws!.send(JSON.stringify({ id, method, params, sessionId })); });

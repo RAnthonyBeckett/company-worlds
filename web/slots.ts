@@ -2,7 +2,7 @@
 import { isCalm } from './scene.js';
 import { drawOrbit } from './orbit.js';
 type Any = any;
-export type SlotApi = { h: (tag: string, a?: Any, ...kids: Any[]) => Any; acts: (list: Any[] | undefined, k: string) => Any; order: (name: string, args: Any) => Promise<boolean>; pick: (q: Any) => void; sound: (k: string) => void };
+export type SlotApi = { landed: (n:number)=>void; h: (tag: string, a?: Any, ...kids: Any[]) => Any; acts: (list: Any[] | undefined, k: string) => Any; order: (name: string, args: Any) => Promise<boolean>; pick: (q: Any) => void; sound: (k: string) => void };
 /** Nothing moves for somebody who asked for that, in the game or on their computer. */
 export const still = () => isCalm() || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -50,7 +50,7 @@ export function slotPanels(api: SlotApi): Record<string, (p: Any, k: string) => 
     style(h); const N = p.got.length, total = long(N - 1, N); clearTimeout(waiting); anims = [];
     if (seen !== null && p.n > seen && !still()) { t0 = performance.now(); cols = p.got.map((g: string, i: number) => [...Array.from({ length: 12 + i * 5 }, () => from(p.strip[i])), g]); } seen = p.n;
     const gone = performance.now() - t0, moving = cols.length === N && gone < total && !still(), said = h('p', { class: 'said', role: 'status' }), extra = h('p', { class: 'seen' }), reels: Any[] = [];
-    const land = () => { if (waiting) { clicks.forEach(clearTimeout); clicks = []; if (p.won === 2) api.sound('jackpot'); else if (p.won) api.sound('win'); } clearTimeout(waiting); waiting = 0; cols = []; t0 = -1e9; anims.forEach(a => a.finish()); said.textContent = p.said; if (p.find) extra.textContent = `${p.find.fresh ? 'New find' : 'Seen again'}: ${p.find.name}. ${p.find.text}`; reels.forEach((r, i) => r.classList.toggle('on', i < p.line)); };
+    const land = () => { if (waiting) { clicks.forEach(clearTimeout); clicks = []; if (p.won === 2) api.sound('jackpot'); else if (p.won) api.sound('win'); } clearTimeout(waiting); waiting = 0; cols = []; t0 = -1e9; anims.forEach(a => a.finish()); api.landed(p.n); said.textContent = p.said; if (p.find) extra.textContent = `${p.find.fresh ? 'New find' : 'Seen again'}: ${p.find.name}. ${p.find.text}`; reels.forEach((r, i) => r.classList.toggle('on', i < p.line)); };
     p.got.forEach((g: string, i: number) => { const col = h('div', { class: 'col' }, (moving ? cols[i] : [g]).map(s => pic(s, p.symbols[s]))); reels.push(h('div', { class: 'reel' }, col)); if (moving) { const a = col.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-${(cols[i].length - 1) / cols[i].length * 100}%)` }], { duration: long(i, N), easing: 'cubic-bezier(.2,.6,.35,1)', fill: 'forwards' }); a.currentTime = gone; anims.push(a); } });
     if (moving) { clicks.forEach(clearTimeout); clicks = p.got.map((_: string, i: number) => long(i, N) - gone).filter((ms: number) => ms > 0).map((ms: number) => window.setTimeout(() => api.sound('reel'), ms)); said.textContent = 'Round they go.'; waiting = window.setTimeout(land, total - gone + 60); } else land();
     const spin = () => (waiting ? land() : api.order('spin', { machine: p.machine, stake: p.stake }));

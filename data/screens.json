@@ -15,6 +15,9 @@
     "screen": "home"
    }
   },
+  {"id":"hud","n":33,"name":"HUD settings","roles":[],"text":"Colours and controls"},
+  {"id":"system","n":32,"name":"System board","roles":[],"text":"See the stop. Pick a site."},
+  {"id":"logbook","n":31,"name":"Logbook","roles":["ship","planet","station"],"text":"What was there. What it cost. How far back it was."},
   {
    "id": "map",
    "n": 2,

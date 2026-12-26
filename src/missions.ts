@@ -144,5 +144,5 @@ const landed = (w: World, me: Rec) => { const s = shipOf(w, me); if (me.seat ===
 // ---- the tutorial
 function step(w: World, me: Rec) { me.tutorial++; if (me.tutorial >= w.D.t.missions.tutorial[me.seat].length) { me.tutorial = -1; earn(w, me, 500, 'Tutorial finished'); xp(w, me, 'mission', 'tutorial'); alert(w, me.id, 'That is the whole trick. 500 credits, and the universe is yours to get wrong.', { kind: 'good', screen: 'missions' }); } else { const t = w.D.t.missions.tutorial[me.seat][me.tutorial]; alert(w, me.id, `Next, ${t.name.toLowerCase()}: ${t.text}`, { screen: t.screen, key: 'tutorial' }); } }
 order('tutorial_next', (w, me) => { const T = w.D.t.missions.tutorial[me.seat][me.tutorial]; if (!T?.button) refuse('Do the thing first, or skip the tutorial.'); step(w, me); return 'On to the next.'; });
-order('tutorial_skip', (w, me) => { me.tutorial = -1; return 'Skipped. You can replay it from Help.'; }); order('tutorial_again', (w, me) => { me.tutorial = 0; return { msg: 'From the top.', open: 'home' }; });
+order('tutorial_skip', (w, me) => { me.tutorial = -1; return 'Skipped. You can replay it from Help.'; }); order('tutorial_again', (w, me) => { me.tutorial = 0; return { msg: 'From the top.', open: 'home', clip:{event:'tutorial'} }; });
 export { seatPlace, act_ };

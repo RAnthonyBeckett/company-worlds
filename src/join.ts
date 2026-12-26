@@ -26,7 +26,7 @@ export function join(w: World, a: any): Rec {
   if (!/^[\p{L}\p{N}][\p{L}\p{N} '\-.]{1,23}$/u.test(name)) refuse('Pick a name of 2 to 24 letters or numbers.');
   if (String(a.password ?? '').length < 8) refuse('Pick a password of at least 8 characters.');
   if (!w.D.t.roles.byId.has(a.role)) refuse('Pick one of the four roles.');
-  if (!w.D.t.roles.avatars.some((x: any) => x.id === a.avatar)) refuse('Pick a picture.');
+  if (!w.D.t.roles.avatars.some((x: any) => !x.npcOnly && x.id === a.avatar)) refuse('Pick a picture.');
   const pass = hashPass(String(a.password));
   return w.tx(() => {
     if (w.find('player', p => p.name_key === name.toLowerCase())) refuse('That name is taken here.');
@@ -51,6 +51,6 @@ export function openSession(w: World, me: Rec): string { const t = randomBytes(2
 export const whoIs = (w: World, token: string | undefined): Rec | undefined => { const p = token ? w.get('player', w.get('session', 'session-' + sha(token))?.player) : undefined; return p && !p.removed ? p : undefined; };
 export const closeSession = (w: World, token: string) => w.tx(() => w.drop('session', 'session-' + sha(token)));
 
-order('avatar', (w, me, a) => { if (!w.D.t.roles.avatars.some((x: any) => x.id === a.avatar)) refuse('Pick a picture.'); dropPicture(w, me); me.avatar = a.avatar; return 'Picture changed.'; });
+order('avatar', (w, me, a) => { if (!w.D.t.roles.avatars.some((x: any) => !x.npcOnly && x.id === a.avatar)) refuse('Pick a picture.'); dropPicture(w, me); me.avatar = a.avatar; return 'Picture changed.'; });
 order('battle_defaults', (w, me, a) => { const S = me.settings; if (['shields', 'weapons', 'engines', 'hold'].includes(a.target)) S.target = a.target; if (['press', 'hold', 'evade'].includes(a.posture)) S.posture = a.posture; if (['none', 'jump', 'surrender'].includes(a.special)) S.special = a.special; return 'Saved. These orders are used whenever you do not answer in time.'; });
 order('settings', (w, me, a) => { const S = me.settings; if (a.text !== undefined) S.text = Math.min(200, Math.max(80, Number(a.text) || 100)); if (a.clips !== undefined) S.clips = !!a.clips; if (a.pay_taxes !== undefined) S.pay_taxes = !!a.pay_taxes; if (a.sound !== undefined) S.sound = !!a.sound; if (a.music !== undefined) S.music = Math.min(100, Math.max(0, Math.round(Number(a.music) || 0))); return 'Saved.'; });

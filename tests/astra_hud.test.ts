@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeWorld,person,doIt,refuses,allScreens} from './util.ts';
+import {frame} from '../src/screens.ts';
+import {Art} from '../src/art.ts';
+test('colours, warnings, independent lists and safe reset',()=>{
+ const {w}=makeWorld(),me=person(w),other=person(w),show=(m=me)=>frame({w,me:m,q:{},art:new Art(w.D,'art')});
+ const theme=show().skin.colours;
+ assert.deepEqual(theme,w.D.t.hud.afterglow);
+ doIt(w,me,'hud_colour',{auto:true});assert.notDeepEqual(show().skin.colours,theme);
+ doIt(w,me,'hud_colour',{preset:'afterglow'});assert.deepEqual(show().skin.colours,theme);
+ const before=show(),colours={...before.skin.colours,ink:before.skin.colours.panel};
+ assert.match(doIt(w,me,'hud_colour',colours).msg,/Hard to read/);
+ doIt(w,me,'hud_layout',{swap:true,left:10,right:14});
+ doIt(w,me,'hud_move',{part:'menu',move:'hide',id:'map'});
+ assert.ok(!show().buttons.some((x:any)=>x.id==='map'));assert.ok(show().quick.some((x:any)=>x.id==='map'));
+ doIt(w,me,'hud_move',{part:'quick',move:'up',id:before.quick[1].id});
+ assert.equal(show().quick[0].id,before.quick[1].id);
+ assert.deepEqual(show(other).skin.colours,before.skin.colours);assert.ok(show().layout.swap);
+ assert.ok(JSON.stringify(allScreens(w,me.id).hud).includes('Reset HUD'));
+ doIt(w,me,'hud_reset');assert.deepEqual(show().buttons,before.buttons);assert.deepEqual(show().skin,before.skin);
+ refuses(()=>doIt(w,me,'hud_colour',{...colours,ink:'red'}),/listed/);
+});

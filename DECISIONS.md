@@ -127,3 +127,33 @@ Rob ruled that tiers 7 and 8 and the five sphere stages finish when an enormous 
 - A ship that has surrendered no longer calls for help, and ships that arrive in the middle of a round fight with their usual orders. Before this, the round failed with an error.
 - Governors keep their daily experience limit from level 2 on; without it they reached level 3 in 36 minutes while the other roles take hours (Claude, at the merge).
 - The satellite turret and mine cluster take about two minutes to build at level 1, like a station's other first pieces (Claude, at the merge).
+ 
+## Astra 0.1.1 / 01_host
+God grants 100 million, top level and trust, and a battleship for ship roles. Alignment stays put. Ship changes wait for idle hulls, preserve cargo and unfit excess gear. Manual ships can hold, move one lane, attack an exposed ship or return to traffic. Host skips run up to 30 days at once, including NPC traffic and while paused. Host history shows the latest 50 entries.
+ 
+## Astra 0.1.1 / 02_clips
+Kept the clinic and works cards with fresh replacement filenames, no fallback or film credit. Removed both original clips in this clone only.
+ 
+## Astra 0.1.1 / 03_map
+Desktop map uses the available window. Name search offers known names and stop numbers. Uncharted names stay on the host. Empty planets are listed in text.
+ 
+## Astra 0.1.1 / 04_logbook
+Record stop contents on arrivals, scans and trades. Only known wreck names enter the book. Prices use saved observations, never current quotes. Old chart-only points cannot prove a visit, so they show an unknown date. Older saves reconstruct missing place lists from the chart. Sort by reachable jumps unless recent is chosen.
+ 
+## Astra 0.1.1 / 05_shakedown
+Running follows remaining lanes then heads for the nearest known reachable Republic planet or Earth. Each hot cooldown costs 18 hull per minute before departure, configurable in pursuit.json. Running dry after launch starts a fight. A station engaging the pursuer breaks the chase. Paying or successful talk resumes the course. The existing unanswered default stays in force.
+ 
+## Astra 0.1.1 / 06_jobs
+Estimates use current avoid marks and launch fuel and include both escort legs. Open-ended jobs say when the target is unknown. The explicit course wins, then the first matching accepted mission, then the ordinary station.
+ 
+## Astra 0.1.1 / 07_fuel
+At normal seller stock, independent fuel for 1/20/30 units costs 35/711/1,069 credits. Republic sellers charge 22/443/666. Relief pays 500 plus goods at level one. Kept rates unchanged. At half the wallet a fill needs the exact price, quantity and balance confirmed. Above the wallet the ordinary insufficient funds rule applies. Two trading fixtures now switch off random encounters. Pursuit tests explicitly check the automatic resumption after timeout.
+ 
+## Astra 0.1.1 / 08_media
+Earth Home uses the tutorial on the first step and Earth orbit afterwards. Company battle calls use bad signal. Giant mining uses the scoop card until filled. The server settles a spin immediately, and only the visible balance waits for landing or leaving the screen.
+ 
+## Astra 0.1.1 / 09_math
+Test pilots pay hails when at the controls. Matched withdrawals compare four seeds from identical developed bases with 15k freight per flyer, plus one asymmetric 30k case. Reference calendars separately include the initial climb. Proposed tuning is for review only.
+ 
+## Astra 0.1.1 / 10_faults
+An escaped combatant cannot pull a new attacker across the map. Destruction frees docked ships at planets as well as stations. A raid records the defending company before ownership changes. The existing partial-fund refund now also covers the pre-start window when Anchor begins. Fully funded attacks retain their prior behavior.

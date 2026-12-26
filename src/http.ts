@@ -40,6 +40,8 @@ export function serve(w: World, art: Art, o: { host?: HostDesk; hostKey?: string
       const u = new URL(req.url ?? '/', 'http://x'), path = decodeURIComponent(u.pathname);
       if (req.method === 'GET' || (req.method === 'HEAD' && path.endsWith('.js'))) {
         if (path === '/' || path === '/host') return page(res, 'html', named(w.D, readFileSync(pj(ROOT, 'web/index.html'), 'utf8')));
+        if (path === '/afterglow.css') return page(res, 'css', readFileSync(pj(ROOT, 'web/afterglow.css')));
+        if (path === '/system.css') return page(res, 'css', readFileSync(pj(ROOT, 'web/system.css')));
         if (path === '/style.css') return page(res, 'css', readFileSync(pj(ROOT, 'web/style.css')));
         const js = /^\/([a-z_]+)\.js$/.exec(path)?.[1]; // every file in web/ that the page asks for by name
         if (js) { if (!scripts.has(js) && existsSync(pj(ROOT, `web/${js}.ts`))) scripts.set(js, stripTypeScriptTypes(readFileSync(pj(ROOT, `web/${js}.ts`), 'utf8'))); return scripts.has(js) ? page(res, 'js', scripts.get(js)!) : json(res, 404, { error: 'Nothing here.' }); }

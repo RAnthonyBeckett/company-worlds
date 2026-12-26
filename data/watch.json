@@ -1,0 +1,72 @@
+{
+  "name": "Watch fleet",
+  "build": "Lay down",
+  "hull": "scout",
+  "cost": 600,
+  "hours": 24,
+  "limit": 3,
+  "tierLabel":"Yard grade",
+  "berths":"Berths",
+  "hoursLabel":"hours",
+  "materials":"materials",
+  "day":"per day",
+  "better":"Improve the base or fit a station shipyard.",
+  "moduleGrade":6,
+  "growth":[
+    {"hull":"raider","grade":3,"cost":2400,"hours":48,"upkeep":900},
+    {"hull":"frigate","grade":5,"cost":12000,"hours":96,"upkeep":3200},
+    {"hull":"cruiser","grade":6,"cost":30000,"hours":168,"upkeep":7200}
+  ],
+  "upkeep": 240,
+  "period": 12,
+  "cap": "No free berth.",
+  "off": "The yard or the order is missing.",
+  "alert": "Alert",
+  "orders": "Standing orders",
+  "paid": "Daily wages",
+  "idle": "No wages. The watch has stood down.",
+  "lost": "The base has gone. The crew signed off.",
+  "ready": "Ready for orders.",
+  "escort": "Escort",
+  "guard": "Guard",
+  "patrol": "Patrol",
+  "scout": "Scout",
+  "new": "Orders logged.",
+  "dismiss": "Pay off crew",
+  "launched": "On watch",
+  "target": "Escort a friendly ship here or select a known approach for patrol.",
+  "danger": "Contact on watch.",
+  "route": "Patrol route",
+  "levels": [
+    {
+      "id": "quiet",
+      "label": "Avoid fire",
+      "fallback": 1,
+      "engage": false
+    },
+    {
+      "id": "watch",
+      "label": "Return fire",
+      "fallback": 0.5,
+      "engage": false
+    },
+    {
+      "id": "high",
+      "label": "Engage raiders",
+      "fallback": 0.25,
+      "engage": true
+    }
+  ],
+  "modes": [
+    "guard",
+    "patrol",
+    "escort",
+    "scout"
+  ],
+  "default": "watch",
+  "enemies": [
+    "dark",
+    "wanted"
+  ],
+  "repair": 0.1
+}

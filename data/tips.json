@@ -1,6 +1,8 @@
 {
   "_help": "What the words on the screens mean. labels: the words this explains. seats or screens: only there; without them it counts everywhere. A label can also name a key itself, with tip. The page reads this file, so everybody can see it: keep secrets out.",
   "tips": {
+    "board_time":{"title":"System sighting","text":"Your ship and holdings report live. An old report keeps its original time.","labels":["On screen now","Last sighting","Copied log"],"screens":["system"]},
+    "board_site":{"title":"Site","text":"Select a site to see who holds it and what fits. A star marks a bonus.","labels":["Star","Deep space","World","Station","Moon","Belt","Giant","Ship","Buoy","Lane","Held by","Class","Orbits","Ore","Placement","Mine","Hauler","Turret","Sensor","Shipyard"],"screens":["system"]},
     "credits": {"title": "Credits", "text": "Your own money. It comes from trade, taxes, rents, missions and contracts. Ships, gear, fees and repairs take it away.", "labels": ["Credits"]},
     "debt": {"title": "You owe", "text": "Money you still have to pay back. Part of every profit goes to it until it is gone. You can also pay it on your Record.", "labels": ["You owe"]},
     "alignment": {"title": "Alignment", "text": "How good or bad people say you are, from -1000 to 1000. Kind acts and beating wanted ships push it up. Robbing, raiding and harsh orders push it down. It decides who comes when you call for help.", "labels": ["Alignment"]},

@@ -1,5 +1,17 @@
 {
  "_help": "The friendly settings on the host panel. path is a number in rules.json.",
+ "controls": {
+  "god": {"credits": 100000000, "trust": 100, "hull": "battleship"},
+  "max_minutes": 43200, "alignment": 1000, "trust": 100,
+  "tab": "Orders", "skip": "Advance the clock", "minutes": "Minutes", "days": "Days",
+  "sure": "Run all outstanding business through that date? The clock has no reverse gear.",
+  "godLabel": "Make god", "godAsk": "Grant top level, money, trust and a battleship where applicable?",
+  "fields": {"credits":"Credits","level":"Level","alignment":"Alignment","trust":"Trust","hull":"Ship"},
+  "apply":"Set", "add":"Add ship", "move":"Jump", "hold":"Hold here", "auto":"Return to traffic",
+  "attack":"Attack", "manual":"Under orders", "traffic":"Traffic", "history":"Host ledger",
+  "invalid":"The clerk declines to enter that in the books.", "full":"Unload the hold before taking a smaller ship.",
+  "elapsed":"minutes advanced", "jobs":"jobs run", "stamp":"Host", "where":"Stop", "kind":"Kind"
+ },
  "population": [
   {
    "path": "npc.ships_per_100",

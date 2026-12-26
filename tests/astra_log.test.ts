@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeWorld,person,doIt} from './util.ts';
+import {learn,remember} from '../src/ship.ts';
+import {build,frame} from '../src/screens.ts';
+import {Art} from '../src/art.ts';
+import {HOUR} from '../src/world.ts';
+for(const role of ['captain','pirate']) test(role+' log, old quotes, map and course',()=>{
+  const {w,c}=makeWorld(),me=person(w,role),s=w.need('ship',me.ship),art=new Art(w.D,'art');
+  const view=(q:any={},id='logbook')=>build({w,me,art,q},id).panels;
+  assert.ok(frame({w,me,art,q:{}}).buttons.some((b:any)=>b.id==='logbook'));
+  const x=w.find('station',x=>x.npc && x.point!==s.point && x.sells?.includes('alloy'))!;
+  const pt=w.need('point',x.point); remember(w,me,x);
+  const old=me.ports[x.id]; old.prices.alloy.buy=54321;
+  x.stock.alloy=0;c.add(HOUR*3);
+  const page=view({find:'alloy',side:'buy'});
+  assert.match(JSON.stringify(page),/54,321/);assert.match(JSON.stringify(page),/3 h ago/);
+  const sel={sel:pt.n};
+  assert.ok(JSON.stringify(view(sel,'map')).includes(JSON.stringify(view(sel).at(-1))));
+  const action=page.flatMap((p:any)=>p.actions??[]).find((a:any)=>a.do==='travel'&&a.args.to===pt.n);
+  assert.ok(action); s.tank=500;doIt(w,me,action.do,action.args);assert.equal(s.trip.path.at(-1),pt.id);
+  delete me.visits;delete me.oldCharts;delete old.point;delete old.name;
+  me.known[x.point]=1;assert.match(JSON.stringify(view()),/54,321/);
+  learn(w,me,s.point);assert.match(JSON.stringify(view()),/54,321/);
+});
+test('only discovered wreck names and recorded rocks, without trap information',()=>{
+  const {w}=makeWorld(),me=person(w),d=w.all('derelict')[0],art=new Art(w.D,'art');
+  d.name='Needle';d.trap='SECRET';learn(w,me,d.point);
+  const show=()=>JSON.stringify(build({w,me,art,q:{}},'logbook'));
+  assert.ok(!show().includes('Needle'));d.found_by.push(me.id);learn(w,me,d.point);
+  assert.ok(show().includes('Needle'));assert.ok(!show().includes('SECRET'));
+});

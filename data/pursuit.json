@@ -1,0 +1,12 @@
+{
+  "damage":18, "interval_seconds":60,
+  "name":"The ship with no name", "wait":"The drive is cooling. They are not.",
+  "absorbed":"The shields took it.", "heavy_share":0.5,
+  "light":"Shields should hold.", "scuff":"Expect some hull damage.", "heavy":"Likely to lose most of the hull.",
+  "fatal":"Unlikely to reach shelter alive.", "short":"Fuel runs out before shelter.",
+  "hit":"Another shot into the hull.", "lost":"The pirates caught up with you.",
+  "safe":"Republic space. The ship behind you has urgent business elsewhere.",
+  "covered":"The local guns have their attention.", "blocked":"No way through. They have come alongside.",
+  "answer":"Answer the ship on your tail first.", "running":"Running for Republic space.",
+  "empty":"No fuel for the next jump.", "intercept":"They have caught up."
+}

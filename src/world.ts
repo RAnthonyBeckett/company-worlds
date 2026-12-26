@@ -110,7 +110,13 @@ export class World {
   get exists() { return !!this.U; }
   /** Host time in the universe: real time minus any time spent paused. */
   now(): number { return this.at ?? this.realNow(); }
-  realNow(): number { const t = this.U?.paused_at ?? this.clock(); return t - (this.U?.paused_total ?? 0); }
+  realNow(): number { const t = this.U?.paused_at ?? this.clock(); return t - (this.U?.paused_total ?? 0) + (this.U?.skip_ms ?? 0); }
+  skipping = false;
+  advance(ms: number) {
+    this.tx(() => { this.U.skip_ms = (this.U.skip_ms ?? 0) + ms; });
+    this.skipping = true;
+    try { return this.tick(); } finally { this.skipping = false; }
+  }
 
   table(type: string): Map<string, Rec> { let m = this.recs.get(type); if (!m) this.recs.set(type, m = new Map()); return m; }
   all(type: string): Rec[] { return [...this.table(type).values()]; }
@@ -184,7 +190,7 @@ export class World {
 
   /** Runs everything that has fallen due, in time order, as if the host had been watching all along. */
   tick(): number {
-    if (!this.U || this.U.paused_at) return 0;
+    if (!this.U || (this.U.paused_at && !this.skipping)) return 0;
     const now = this.realNow(); let done = 0;
     const due = () => { const h = this.heap.peek(); return h && h[0] <= now; };
     while (due()) {

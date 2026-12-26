@@ -152,7 +152,7 @@ export function spawnTraffic(w: World, count: number) {
   const mix = w.D.rules.npc.mix, kinds = (F.npc_ships as any[]).filter(k => mix[k.id] > 0); if (!kinds.length) return;
   for (let i = 0; i < count; i++) {
     // Whichever kind is furthest below its share comes next, so even a small universe has traders, patrols and somebody to hunt.
-    const have = (id: string) => w.where('ship', s => s.npc === id && !s.temp && !s.guest).length, k = [...kinds].sort((a, b) => (have(a.id) + 0.5) / mix[a.id] - (have(b.id) + 0.5) / mix[b.id])[0], hull = w.D.row('ships', w.pick(k.hulls as string[])), corp = k.side === 'corp' ? w.pick(F.megacorps as any[]) : null;
+    const have = (id: string) => w.where('ship', s => s.npc === id && !s.temp && !s.guest && !s.manual).length, k = [...kinds].sort((a, b) => (have(a.id) + 0.5) / mix[a.id] - (have(b.id) + 0.5) / mix[b.id])[0], hull = w.D.row('ships', w.pick(k.hulls as string[])), corp = k.side === 'corp' ? w.pick(F.megacorps as any[]) : null;
     const s = w.add('ship', { npc: k.id, name: `${w.pick(F.ship_names as string[])}`, hull: hull.id, owner: null, corp: corp?.id ?? null, side: k.side, align: k.align, point: w.pick(pts).id, hp: hull.hull, shield: hull.shield, cargo: {}, bounty: k.bounty ?? 0 });
     if (k.cargo) { const g = corp ? corp.deals_in : w.pick(w.D.goods()); s.cargo[g] = Math.round(hull.hold * (0.3 + w.rand() * 0.6)); }
     w.job('npc_move', w.now() + w.int(1, 20) * MIN, { ship: s.id });
@@ -162,7 +162,7 @@ export function spawnTraffic(w: World, count: number) {
 on('respawn', w => { if (traffic(w).length < wanted(w)) spawnTraffic(w, 1); });
 
 /** The ships the host runs that come and go by themselves. */
-export const traffic = (w: World) => w.where('ship', s => s.npc && !s.temp && !s.guest && w.D.rules.npc.mix[s.npc] !== undefined);
+export const traffic = (w: World) => w.where('ship', s => s.npc && !s.manual && !s.temp && !s.guest && w.D.rules.npc.mix[s.npc] !== undefined);
 const wanted = (w: World) => Math.round(w.where('point', p => !p.hidden).length / 100 * Math.max(0, w.D.rules.npc.ships_per_100));
 const recipe = (w: World) => JSON.stringify([w.D.rules.npc.ships_per_100, w.D.rules.npc.mix]);
 /** Brings the number and the kinds of computer ships to what the host asked for. Does nothing when the numbers have not changed. */

@@ -1,0 +1,8 @@
+{
+  "empty": "Nobody lives here",
+  "noDock": "Nobody lives here. There is no dock.",
+  "find": "Find a stop, station or planet",
+  "miss": "No such name in the charts.",
+  "show": "Show",
+  "also": "Also at this stop"
+}

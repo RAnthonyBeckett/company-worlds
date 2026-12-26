@@ -1,0 +1,58 @@
+{
+  "defaultName": "Afterglow",
+  "afterglow": {
+    "bg": "#070504", "panel": "#18130f", "line": "#955b34", "ink": "#ffe8ce",
+    "dim": "#d3ad8d", "accent": "#ff9d40", "good": "#86edba", "warn": "#ffd55c"
+  },
+  "name": "HUD settings",
+  "save": "Save",
+  "reset": "Reset HUD",
+  "auto": "Follow my role",
+  "custom": "My colours",
+  "contrast": "Hard to read against the panel. Try lighter text or a darker background.",
+  "bad": "Pick a listed colour or position.",
+  "ratio": 4.5,
+  "labels": {
+    "bg": "Background",
+    "panel": "Panel",
+    "ink": "Text",
+    "line": "Lines",
+    "accent": "Accent",
+    "dim": "Secondary text",
+    "good": "Good",
+    "warn": "Warning"
+  },
+  "swap": "Swap menu and alerts",
+  "left": "Menu width",
+  "right": "Alerts width",
+  "min": 9,
+  "max": 20,
+  "menu": "Menu",
+  "quick": "Quick buttons",
+  "up": "Earlier",
+  "down": "Later",
+  "hide": "Hide",
+  "show": "Show",
+  "layout": "Side panels",
+  "done": "The chair remembers.",
+  "buttons": {
+    "ship": [
+      "market",
+      "map",
+      "scan",
+      "missions"
+    ],
+    "planet": [
+      "planet",
+      "industry",
+      "people",
+      "defence"
+    ],
+    "station": [
+      "station",
+      "docking",
+      "modules",
+      "sysdef"
+    ]
+  }
+}

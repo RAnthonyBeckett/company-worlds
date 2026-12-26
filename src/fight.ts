@@ -12,7 +12,12 @@ export const act_ = (w: World, me: Rec, id: string) => { const a = T(w).acts[id]
 export type Unit = { id: string; side: number; kind: 'ship' | 'place'; ref: string; owner: string | null; name: string; level: number; sh: number; hp?: number; charge: number; gone: string | null; order: any; flown?: boolean; helper?: boolean };
 export const placeLevel = (p: Rec) => p.tier ?? p.level ?? 1;
 /** What a place fights with. A station under attack fights with whatever covers the corner they came in at. */
-export const placeGuns = (w: World, p: Rec, corner: number | undefined = p.modules && w.find('siege', g => g.target === p.id)?.corner): Record<string, number> => (!p.modules ? effects(w, p) : corner === undefined ? modEffects(w, p) : cornerEffects(w, p, corner));
+export const placeGuns = (w: World, p: Rec, corner: number | undefined = p.modules && w.find('siege', g => g.target === p.id)?.corner): Record<string, number> => {
+  const e=!p.modules ? effects(w,p) : corner===undefined ? modEffects(w,p) : cornerEffects(w,p,corner);
+  const turrets=w.where('installation',i=>i.base===p.id&&i.row==='turret'&&i.ready);
+  for(const t of turrets) e.guns=(e.guns??0)+w.D.t.modules.defences.find((r:any)=>r.id==='lane_turret').effects.guns*t.factor;
+  return e;
+};
 
 /** One shape for anything that can shoot. */
 export function stats(w: World, u: Unit): any {
@@ -66,6 +71,11 @@ order('fight_done', (w, me) => { const b = battleOf(w, me); if (b && !b.over) re
 function standingOrder(w: World, b: Rec, u: Unit): any {
   const foes = live(b, 1 - u.side), me = w.get('player', u.owner), base = { weapon: 'guns', foe: '' }; if (me) { const S = me.settings, last: any = (u as any).last; return { ...base, target: S.target, posture: S.posture, special: S.special === 'none' || (S.special === 'jump' && u.kind !== 'ship') ? 'none' : S.special === 'surrender' && hullShare(w, u) > 0.4 ? 'none' : S.special, weapon: last?.weapon ?? stats(w, u).weapons.at(-1).id }; }
   const s = w.get('ship', u.ref), top = Math.max(0, ...foes.map(f => f.level)), share = hullShare(w, u); let special = 'none', posture = u.level >= top ? 'press' : 'hold';
+  if(s?.watch){
+    const line=w.D.t.watch.levels.find((l:any)=>l.id===s.alert);
+    if(share<=line.fallback||s.unpaid){special='jump';posture='evade';}
+    return {...base,target:'shields',posture,special};
+  }
   if (s?.npc) { if (s.side === 'corp' || s.side === 'free') { posture = 'evade'; special = b.round === 1 ? 'help' : share < 0.35 ? 'surrender' : 'jump'; } else if (s.side === 'wanted' && share < 0.3) special = 'jump'; else if (s.side === 'republic' && !u.helper && b.round === 1) special = 'help'; if (u.helper || s.side === 'wanted') posture = 'press'; }
   return { ...base, target: s?.side === 'wanted' ? 'hold' : 'shields', posture, special };
 }
@@ -82,7 +92,7 @@ function round(w: World, b: Rec) {
   if (!blows.length) clip = 'miss'; else clip = 'hit';
   for (const { from, to, dmg, weapon, o } of blows) {
     if (to.gone) continue; const had = to.sh, toShield = dmg * weapon.shield * (o.target === 'shields' ? 1.2 : 1), took = Math.min(to.sh, toShield); to.sh = Math.round(to.sh - took); const left = dmg * (1 - took / toShield) * weapon.hull * (o.target === 'shields' ? 1 : 0.8); if (left > 0) hurt(w, to, left);
-    const s = w.get('ship', to.ref); if (s?.parts && o.target !== 'shields') { const st = stats(w, to), k = (took ? 0.25 : 0) * took / st.sh_max + left / st.hull; s.parts[o.target] = Math.max(0, Math.round(s.parts[o.target] - k * 100)); }
+    const s = w.get('ship', to.ref); if (s?.parts && o.target !== 'shields') { const st = stats(w, to), k = (took ? 0.25 : 0) * took / Math.max(1,st.sh_max) + left / st.hull; s.parts[o.target] = Math.max(0, Math.round(s.parts[o.target] - k * 100)); }
     say(b, `${from.name} hits ${to.name} with ${weapon.label.toLowerCase()} for ${Math.round(took + left)}${had && !to.sh ? '. The shields are down' : ''}.`, 'hit'); if (had && !to.sh) clip = 'shields_down';
     if (hpOf(w, to) <= (to.kind === 'place' ? stats(w, to).hull * 0.1 : 0)) { if (to.kind === 'place') { to.gone = 'silenced'; say(b, `${to.name} has stopped shooting.`, 'big'); } else { to.gone = 'destroyed'; clip = 'destroyed'; say(b, `${to.name} is destroyed.`, 'big'); kill(w, b, to, from); } }
   }
@@ -97,7 +107,7 @@ function special(w: World, b: Rec, u: Unit, o: any) {
   if (o.special === 'jump') { u.charge++; if (u.charge === 1) say(b, `${u.name} is charging a jump.`); }
   if (o.special === 'fighters' && !u.flown && stats(w, u).fighters) { u.flown = true; say(b, `${u.name} launches fighters.`); }
   if (o.special === 'help') callHelp(w, b, u);
-  if (o.special === 'company' && u.owner) { const me = w.get('player', u.owner)!, c = company(w, me); let n = 0; if (c) for (const m of mates(w, c.id)) { const s = shipOf(w, m); if (m.id === me.id || !s || s.battle) continue; if (s.point === b.point && !s.trip && m.settings.answer_calls !== false) { enlist(w, b, s, u.side); n++; } alert(w, m.id, `${me.name} is under fire at ${pointName(w, b.point)} and calls the company.`, { kind: 'danger', screen: 'map', key: 'call-' + b.id }); } say(b, n ? `${n} company ship${n > 1 ? 's' : ''} joined ${u.name}.` : `${u.name} calls the company. Nobody is close enough yet.`); }
+  if (o.special === 'company' && u.owner) { const me = w.get('player', u.owner)!, c = company(w, me); let n = 0; if (c) for (const m of mates(w, c.id)) { const s = shipOf(w, m); if (m.id === me.id || !s || s.battle) continue; if (s.point === b.point && !s.trip && m.settings.answer_calls !== false) { enlist(w, b, s, u.side); n++; } alert(w, m.id, `${me.name} is under fire at ${pointName(w, b.point)} and calls the company.`, { kind: 'danger', screen: 'map', key: 'call-' + b.id }); cue(m,{event:'alert',signal:'bad',location:'distress'}); } say(b, n ? `${n} company ship${n > 1 ? 's' : ''} joined ${u.name}.` : `${u.name} calls the company. Nobody is close enough yet.`); }
   if (o.special === 'surrender') { u.gone = 'surrendered'; say(b, `${u.name} surrenders.`, 'big'); const win = foes[0], s = w.get('ship', u.ref); if (win && s) loot(w, b, s, win, R(w).surrender_cargo_share, true); w.emit('surrendered', { battle: b, unit: u, to: w.get('player', win?.owner) }); for (const p of people(w, b)) cue(p, { event: 'fight', result: 'surrender' }); }
   if (o.special === 'demand') { const f = foes.find(x => x.id === o.foe) ?? foes[0], s = f && w.get('ship', f.ref), good = s?.npc && (s.side === 'corp' || s.side === 'free'); if (good && w.chance(clamp(0.2 + (u.level - f.level) * 0.12 + (1 - hullShare(w, f)) * 0.7, 0.05, 0.95))) { f.gone = 'surrendered'; say(b, `${f.name} gives up its cargo.`, 'big'); loot(w, b, s!, u, 1, true); const me = w.get('player', u.owner); if (me) { act_(w, me, 'rob'); w.emit('robbed', { player: me, npc: s }); } } else say(b, `${u.name} demands the cargo. ${f?.name ?? 'Nobody'} does not answer.`); }
 }
@@ -161,8 +171,10 @@ export const locked = (w: World, me: Rec, victim: string | null | undefined, pla
 export function dropGuard(w: World, me: Rec) { if (me.protected_until > w.now()) { me.protected_until = w.now(); alert(w, me.id, 'You attacked somebody, so your starter protection is over.', { kind: 'warn' }); } }
 export const shootable = (w: World, x: Rec) => { const at = w.get('station', x.docked); return !x.moving && !x.trip && !inFight(w, x) && !(at?.npc); };
 order('attack', (w, me, a) => {
-  const s = mine(w, me); if (s.moving) refuse('You are between jumps.'); const x = w.need('ship', a.ship, 'ship'); if (x.id === s.id) refuse('That is your own ship.'); if (x.point !== s.point) refuse('They are not here any more.'); const theirs = inFight(w, x), v = w.get('player', x.owner); if (v && sameSide(w, v, me)) refuse('They are on your side.'); if (locked(w, me, x.owner)) refuse('You are paid to leave them alone. Break the deal first, if you must.');
-  if (theirs) { const u = theirs.units.find((u: Unit) => u.ref === x.id); mustBeFree(w, s); enlist(w, theirs, s, 1 - u.side); say(theirs, `${s.name} joins the fight.`); if (v) dropGuard(w, me); return { msg: 'You are in.', open: 'battle' }; }
+  const s = mine(w, me); if (s.moving) refuse('You are between jumps.'); const x = w.need('ship', a.ship, 'ship'); if (x.id === s.id) refuse('That is your own ship.'); if (x.point !== s.point) refuse('They are not here any more.'); const theirs = inFight(w, x), v = w.get('player', x.owner??x.sponsor); if (v && sameSide(w, v, me)) refuse('They are on your side.'); if (locked(w, me, x.owner)) refuse('You are paid to leave them alone. Break the deal first, if you must.');
+  if (theirs) { const u = theirs.units.find((u: Unit) => u.ref === x.id);
+    if(!u || u.gone || theirs.point!==s.point) refuse(T(w).departed);
+    mustBeFree(w, s); enlist(w, theirs, s, 1 - u.side); say(theirs, `${s.name} joins the fight.`); if (v) dropGuard(w, me); return { msg: 'You are in.', open: 'battle' }; }
   if (!shootable(w, x)) refuse(x.docked ? 'They are docked. The port would not stand for it.' : 'They are on the move.'); mustBeFree(w, s); if (v) dropGuard(w, me);
   startFight(w, { point: s.point, a: [s], b: [x], cause: { by: me.id, demand: !!a.demand } }); w.emit('attacked', { player: me, npc: x.npc ? x : null, victim: v }); return { msg: 'Weapons hot.', clip: { event: 'fight', result: 'exchange' }, open: 'battle' };
 });

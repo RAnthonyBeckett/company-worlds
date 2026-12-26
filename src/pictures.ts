@@ -16,6 +16,7 @@ export const pictureUrl = (w: World, id?: string | null) => (id && w.get('pictur
 export const ownPicture = (w: World, r: Rec | null | undefined): any => { const url = pictureUrl(w, r?.picture); return url ? { id: 'own', kind: 'picture', name: r!.name, url, width: 1, height: 1 } : null; };
 
 export function savePicture(w: World, me: Rec, a: any): string {
+  if(a?.for!==undefined&&!['me','company'].includes(a.for))refuse(w.D.t.faces.blocked);
   if (!allowed(w)) refuse('The host has turned off uploads for this universe.');
   const data = String(a?.data ?? ''); if (data.length > MAX_PICTURE * 1.4) refuse('That picture is too big.');
   const b = Buffer.from(data, 'base64'), type = kindOf(b) ?? refuse('That file is not a PNG, JPEG or WebP picture.'); if (b.length > MAX_PICTURE) refuse('That picture is too big.');

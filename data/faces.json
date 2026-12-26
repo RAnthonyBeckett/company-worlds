@@ -1,0 +1,64 @@
+{
+  "regular_share": 0.55,
+  "regulars": {
+    "hail": {
+      "name": "Ira Venn",
+      "avatar": "n01"
+    },
+    "inspection": {
+      "name": "Marshal Keel",
+      "avatar": "n02"
+    },
+    "trade": {
+      "name": "Pell Moss",
+      "avatar": "n03"
+    }
+  },
+  "strangers": {
+    "hail": "Unlisted skipper",
+    "inspection": "Duty officer",
+    "trade": "Freight desk"
+  },
+  "lines": {
+    "hail": {
+      "first": "I have your manifest. We can do this without an inventory.",
+      "pay": "A returning customer. The rate has gone up.",
+      "run": "Same engines? Pay double and we can skip the exercise.",
+      "fight": "Last time cost me a window. It is on the bill.",
+      "talk": "I remember that story. This time I want cash."
+    },
+    "inspection": {
+      "first": "Open the hold, please. We already have a chair.",
+      "comply": "You know the drill. Open up.",
+      "bribe": "The canteen has a new roof. It needs chairs.",
+      "run": "Going somewhere? The canteen now wants a deposit.",
+      "fight": "We counted the holes. The repair fund is taking donations."
+    },
+    "trade": {
+      "first": "I'm paid by the tonne. Conversation is extra."
+    }
+  },
+  "rates": {
+    "pay": 1.25,
+    "run": 2,
+    "fight": 2,
+    "talk": 1.5,
+    "bribe": 1.5,
+    "comply": 1
+  },
+  "attack": "My guns have the floor.",
+  "hail": "Hail",
+  "sent": "Signal sent.",
+  "missing": "No such signal here.",
+  "blocked": "Only a portrait or a company logo.",
+  "mute": "Mute",
+  "clear": "Close channel",
+  "messages": [
+    "Passing through. Guns cold.",
+    "Room for an escort?",
+    "Clear the approach.",
+    "I have freight for you."
+  ],
+  "ask": "Minimum",
+  "toll": 60
+}

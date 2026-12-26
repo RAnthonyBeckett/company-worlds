@@ -1,0 +1,6 @@
+{
+ "here":"From here", "fuel":"fuel", "unknown":"Jumps and fuel depend on the target. No fixed route.",
+ "none":"No route with these avoid marks.", "noShip":"Fuel depends on the ship.",
+ "mine":"Taken missions", "contracts":"Taken contracts", "go":"Go", "dock":"Dock here",
+ "stale":"That dock is no longer at the destination.", "local":"0 jumps · 0 fuel"
+}

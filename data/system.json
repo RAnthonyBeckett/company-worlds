@@ -1,0 +1,122 @@
+{
+  "title": "System board",
+  "dock":"Dock here","noStore":"A signal buoy has no cargo dock. Pick a station or a settled world.",
+  "legend":"M Mine   H Hauler   T Turret   S Sensor   Y Shipyard   … Building",
+  "unknown": "No sighting on file.",
+  "live": "On screen now",
+  "last": "Last sighting",
+  "empty": "Unclaimed",
+  "public": "Public",
+  "home": "Stop",
+  "lane": "Approach",
+  "buoy": "Signal buoy",
+  "depot": "Receiving station",
+  "under": "Building",
+  "busy": "Already there or under way.",
+  "wrong": "Choose a site on this board.",
+  "siteHelp":{"mine":"Mines go on rock, gas or a world. Choose an ore site.","haul":"Haulers need a receiving dock on a world or station.","turret":"Turrets guard an approach. Pick a lane on the rim.","sensor":"Sensors watch traffic. Pick a lane on the rim.","yard":"Yards need a settled world or station."},
+  "holders":{"free":"Independent trader","republic":"Republic","independent":"Independent","corp":"Corporate shipping","dark":"Unidentified ship","wanted":"Wanted raider","player":"Private station","watch":"Watch fleet"},
+  "heldBy":"Held by","type":"Class","parent":"Orbits","ore":"Ore","fit":"Placement",
+  "other": "Held by somebody else.",
+  "base": "Choose a settled world or station with stores.",
+  "need": "Build first",
+  "short": "Stores are short of",
+  "pick": "Select a site",
+  "place": "Place",
+  "inspect": "Inspect",
+  "normal": "✓ Fits",
+  "no": "× Blocked",
+  "bonus": "★ Bonus",
+  "ready": "is ready.",
+  "watch": "Sensor contact",
+  "cargo": "Ore per shift",
+  "shift_hours": 6,
+  "load": 48,
+  "rich": 1.4,
+  "bonus_factor": 1.5,
+  "hub_links": 4,
+  "default_ore": "metals",
+  "kinds": {
+    "star": "Star",
+    "deep": "Deep space",
+    "planet": "World",
+    "station": "Station",
+    "moon": "Moon",
+    "belt": "Belt",
+    "giant": "Giant",
+    "ship": "Ship",
+    "buoy": "Buoy",
+    "lane": "Lane"
+  },
+  "rows": [
+    {
+      "id": "mine",
+      "name": "Mine",
+      "sites": [
+        "planet",
+        "belt",
+        "moon",
+        "giant"
+      ],
+      "cost": 90,
+      "hours": 1,
+      "tip": "Pick a seam. Rich ground pays half as much again. Ore waits for a hauler."
+    },
+    {
+      "id": "haul",
+      "name": "Hauler",
+      "sites": [
+        "planet",
+        "station",
+        "buoy"
+      ],
+      "needs": [
+        "mine"
+      ],
+      "cost": 160,
+      "hours": 2,
+      "tip": "Run the mine to a receiving station here. A main station takes larger loads."
+    },
+    {
+      "id": "turret",
+      "name": "Turret",
+      "sites": [
+        "lane"
+      ],
+      "needs": [
+        "haul"
+      ],
+      "cost": 220,
+      "hours": 4,
+      "tip": "Reinforce local guns. Busier junctions give a better field of fire."
+    },
+    {
+      "id": "sensor",
+      "name": "Sensor",
+      "sites": [
+        "lane"
+      ],
+      "needs": [
+        "turret"
+      ],
+      "cost": 180,
+      "hours": 6,
+      "tip": "Report ships entering on this lane. At a junction, include their hull class."
+    },
+    {
+      "id": "yard",
+      "name": "Shipyard",
+      "sites": [
+        "station",
+        "planet",
+        "buoy"
+      ],
+      "needs": [
+        "sensor"
+      ],
+      "cost": 900,
+      "hours": 12,
+      "tip": "Build fleet hulls. Station cranes cut the wait."
+    }
+  ]
+}

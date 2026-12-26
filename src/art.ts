@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { Data, type Row } from './data.ts';
 
 const EXT = ['mp4', 'webm', 'png', 'jpg', 'jpeg', 'webp', 'mp3', 'ogg', 'wav'];
-const TAGS = ['shows', 'event', 'result', 'phase', 'screen', 'seat', 'state', 'planet_type', 'ship_class', 'station_type', 'stage', 'signal', 'layer', 'avatar', 'skin', 'part', 'cue'];
+const TAGS = ['location', 'shows', 'event', 'result', 'phase', 'screen', 'seat', 'state', 'planet_type', 'ship_class', 'station_type', 'stage', 'signal', 'layer', 'avatar', 'skin', 'part', 'cue'];
 export type Found = { path: string; web: string; size: number; mtime: number };
 export type Media = { width?: number; height?: number; seconds?: number; format: string; codec?: string };
 

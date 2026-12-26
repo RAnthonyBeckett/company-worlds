@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeWorld,person,pass,doIt,allScreens} from './util.ts';
+import {offer} from '../src/missions.ts';
+import {npcContract} from '../src/contracts.ts';
+import {cost,course} from '../src/job_routes.ts';
+import {plan} from '../src/ship.ts';
+import {HOUR} from '../src/world.ts';
+test('board, accepted jobs and arrival above a shared planet',()=>{
+ const {w,c}=makeWorld(),me=person(w),s=w.need('ship',me.ship);
+ const p=w.find('planet',p=>p.point!==s.point)!;
+ p.status='npc';p.gov='independent';
+ const st=w.find('station',x=>x.kind==='independent')!;st.point=p.point;
+ w.D.rules.mission.travel_card_chance=0;
+ const m=w.tx(()=>offer(w,me,'relief',{place:p.id,good:'food',need:10}))!;
+ const n=plan(w,me,p.point).length-1;
+ assert.equal(cost(w,me,m),n+' jump'+(n===1?'':'s')+' · '+n+' fuel');
+ const k=w.tx(()=>npcContract(w,'haul'))!;k.trust_needed=0;
+ doIt(w,me,'contract_take',{id:k.id});doIt(w,me,'mission_take',{id:m.id});
+ const jobs=JSON.stringify(allScreens(w,me.id).jobs);
+ assert.ok(jobs.includes(m.name)&&jobs.includes(k.title)&&jobs.includes(cost(w,me,m)));
+ assert.equal(course(w,me,m)[0].args.dock,p.id);
+ doIt(w,me,'travel',{to:p.point});pass(w,c,HOUR);
+ assert.equal(s.docked,p.id);
+});
+test('escort includes both legs, unknown targets stay unknown',()=>{
+ const {w}=makeWorld(),me=person(w),e=w.tx(()=>npcContract(w,'escort'))!;
+ const n=plan(w,me,e.from).length-1+plan(w,me,e.to,'fastest',e.from).length-1;
+ assert.ok(cost(w,me,e).startsWith(n+' jumps'));
+ assert.equal(cost(w,me,{type:'privateer'} as any),w.D.t.job_routes.unknown);
+});

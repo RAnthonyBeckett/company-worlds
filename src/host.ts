@@ -7,6 +7,7 @@ import { upgrade } from './upgrade.ts';
 import { dropPicture, pictureUrl } from './pictures.ts';
 import type { Art } from './art.ts';
 import type { HostDesk } from './http.ts';
+import { controls, hostOrder } from './host_orders.ts';
 
 export const hostNotes: ((w: World) => { title: string; text?: string; rows: any[][]; head: string[] })[] = [];
 /** Things players have put up for everybody to read, with who put them there, and buttons that live in other files. */
@@ -15,14 +16,16 @@ export const hostActs = new Map<string, (w: World, a: any) => string>();
 export function hostDesk(w: World, art: Art, S: any, where: (p: string) => string): HostDesk {
   const dir = join(dirname(where(S.save_file)), 'backups'), stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
   const saves = () => (existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.db')).sort().reverse() : []);
-  return {
+  const desk: HostDesk = {
     state: () => ({
+      controls: controls(w),
       universe: { name: w.U.name, size: w.U.size, points: w.U.points, started: w.U.created_at, now: w.now(), paused: !!w.U.paused_at, code: w.U.code },
       players: w.where('player', p => !p.removed).map(p => ({ id: p.id, name: p.name, role: p.role, seen: p.last_seen, credits: p.credits, pic: pictureUrl(w, p.picture) })), companies: w.all('company').map(c => ({ id: c.id, name: c.name, pic: pictureUrl(w, c.picture) })), backups: saves().map(f => ({ file: f, size: statSync(join(dir, f)).size })),
       population: w.D.t.host.population.map((r: any) => ({ ...r, value: w.D.numberAt(r.path) })), traffic: w.D.t.factions.npc_ships.map((k: any) => [k.name, traffic(w).filter(s => s.npc === k.id).length]), worlds: w.where('planet', p => p.status === 'npc').length,
       numbers: w.D.numberPaths().map(p => ({ path: p, value: w.D.numberAt(p) })), errors: w.U.errors ?? [], art: art.list().map(x => ({ ...art.slot(x.r), filled: x.filled, notes: x.notes })), notes: hostNotes.map(f => f(w)), ads: hostAds.flatMap(f => f(w)), sizes: Object.keys(w.D.rules.map.sizes),
     }),
     act: async (name, a) => {
+      if (['character','god','skip','add_npc','npc_order'].includes(name)) return hostOrder(w,name,a);
       if (name === 'pause') { w.tx(() => w.pause()); return 'Paused. No clock runs until you resume.'; }
       if (name === 'resume') { w.tx(() => w.resume()); return 'Running again.'; }
       if (name === 'backup') { const f = `${stamp()}.db`; await w.backupTo(join(dir, f)); return `Saved a copy: ${f}`; }
@@ -39,6 +42,12 @@ export function hostDesk(w: World, art: Art, S: any, where: (p: string) => strin
       return refuse('The host panel has no such button.');
     },
   };
+  return { state:desk.state, act:async (name,a) => {
+    const result = await desk.act(name,a);
+    const subject = a.player ?? a.id ?? a.path ?? '';
+    w.tx(() => w.log('host',0,0,[name,subject,result].filter(Boolean).join(' · ')));
+    return result;
+  }};
 }
 export function keepBackups(w: World, S: any, where: (p: string) => string) {
   const dir = join(dirname(where(S.save_file)), 'backups'), go = async () => {

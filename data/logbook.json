@@ -1,0 +1,8 @@
+{
+ "find":"Place or good", "search":"Find", "near":"Fewest jumps", "recent":"Last visit",
+ "any":"Anything", "buy":"Sells", "sell":"Wants", "all":"All stops", "go":"Go", "show":"Read entry",
+ "empty":"Nothing in the book fits.", "here":"Here", "noRoute":"No route", "unknown":"No quote",
+ "place":"Place", "seen":"Seen", "station":"Station", "planet":"Planet", "rock":"Rock and gas",
+ "wreck":"Known wrecks", "old":"Old chart. Visit date unknown.", "now":"Just now",
+ "ago":["min ago","h ago","days ago"], "heading":"Last recorded prices per unit", "none":"None recorded"
+}

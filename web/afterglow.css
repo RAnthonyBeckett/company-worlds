@@ -1,0 +1,105 @@
+/* Blackbox surrounds. Keep the eight player colours live on both surfaces. */
+#hud {
+  --edge:color-mix(in srgb,var(--accent) 35%,var(--panel));
+  --steel:color-mix(in srgb,var(--panel) 78%,var(--dim));
+  --flare:color-mix(in srgb,var(--accent) 40%,transparent);
+  --rim:radial-gradient(circle,#191614 1px,#8f7b62 1.5px,#110e0c 3px,transparent 4px) no-repeat;
+  --stripes:repeating-linear-gradient(-55deg,#040301 0 7px,var(--edge) 7px 14px);
+  --limb:radial-gradient(ellipse 65% 48% at 58% 56%,color-mix(in srgb,var(--accent) 18%,transparent),transparent),
+    linear-gradient(165deg,transparent 27%,color-mix(in srgb,var(--line) 26%,transparent) 48%,var(--line) 49%,var(--bg) 49.6%,transparent 63%);
+  --r:2px;
+  gap:5px;
+  padding:5px;
+}
+#hud>.box:not(#view) {
+  border:6px ridge var(--steel);
+  clip-path:none;
+  background:var(--rim) top left/12px 12px,var(--rim) top right/12px 12px,
+    var(--rim) bottom left/12px 12px,var(--rim) bottom right/12px 12px,
+    var(--art-panel,none) center/100% 100%,linear-gradient(160deg,var(--panel),var(--bg));
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 16px #000c,0 2px 5px #000;
+  backdrop-filter:none;
+  font-family:'Arial Narrow','Segoe UI',sans-serif;
+}
+#hud #top,#hud #bottom {gap:.5rem 1rem;padding:.65rem .85rem}
+#hud #bottom {overflow-x:auto}
+#hud :is(#top,#bottom)::after {animation:none;transform:none;width:100%;height:5px;background:var(--stripes)}
+#hud #top::after {top:auto}
+#hud :is(#left,#right) {padding:.8rem .65rem}
+#hud :is(#left,#top,#bottom) button {
+  background:var(--art-button,none) center/100% 100%,linear-gradient(var(--panel),var(--bg));
+  border:2px outset var(--steel);font-size:.82rem;letter-spacing:.06em;
+  color:var(--ink);font-weight:700;text-transform:uppercase;
+  box-shadow:0 1px 3px #000;overflow-wrap:anywhere
+}
+#hud #left button,#hud #left button:is([aria-current=page],:hover:not(:disabled)) {font-variant-caps:all-small-caps;text-transform:none;font-size:1rem}
+#hud #left button {padding:.33rem .52rem;min-height:2.12rem}
+#hud :is(#left,#top,#bottom) button:is([aria-current=page],:hover:not(:disabled)),
+#hud #right>h3,#hud #top .who b {
+  background:var(--accent);color:var(--bg);border-color:var(--accent);text-shadow:none;
+  text-transform:uppercase;font-weight:900;letter-spacing:.1em
+}
+#hud #left button.hudDoor, #hud button.hudReset {background:#111;color:white;border:2px solid #fff}
+#hud #right>h3,#hud #top .who b {padding:.18rem .45rem;font-size:.85rem}
+#hud #top .stat span:first-child,#hud #bottom .gauge {
+  font:bold .73rem/1.3 'Segoe UI',sans-serif;letter-spacing:.09em;text-transform:uppercase
+}
+#hud #top .stat .num {font-weight:900;text-shadow:none}
+#hud #top .stat {border-left:1px solid var(--steel);padding-left:.65rem}
+#hud #bottom .gauge {padding:.25rem;background:var(--bg);border:2px inset var(--steel);width:5.6rem}
+#hud #bottom .num {letter-spacing:0}
+#hud #bottom .ring svg {filter:none}
+#bottom .quick {min-width:min(12rem,100%)}
+#hud #bottom .quick button {flex:1 0 auto}
+#hud #top .lv {width:7rem}
+#hud #top .who .dim {font-size:.84rem}
+
+/* Afterglow. The actual location clip or sky stays behind the instrument. */
+#view {font-family:'Segoe UI',sans-serif}
+#screen>header,#screen>.panel:not(.k-build),.siteDesk>.panel {
+  background:linear-gradient(105deg,var(--bg),color-mix(in srgb,var(--panel) 88%,transparent));
+  box-shadow:none;border:0;border-bottom:1px solid var(--flare);clip-path:none;border-radius:0;
+  backdrop-filter:none
+}
+#screen>header {position:sticky;top:0;background:var(--bg);width:100%;margin-bottom:.35rem;border-top:1px solid var(--flare)}
+#screen>header h2,#screen .panel>h3 {
+  font-weight:400;font-family:'Segoe UI',sans-serif;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent);text-shadow:0 0 13px var(--flare);overflow-wrap:anywhere
+}
+#screen>header h2 {font-size:1.15rem}
+#screen .panel>h3 {font-size:.92rem}
+#screen>.panel::before {display:none}
+#screen.bridgeHome>.panel {width:100%}
+#screen #stage {
+  display:grid;place-items:center;isolation:isolate;width:100%;height:clamp(15rem,43vh,34rem);
+  aspect-ratio:auto;background:color-mix(in srgb,var(--bg) 42%,transparent);
+  border-block:1px solid var(--edge);box-shadow:inset 0 0 60px var(--bg)
+}
+#stage>:is(video,img) {position:absolute;inset:0;object-fit:cover;opacity:.69;z-index:-2}
+#stage::before {content:'';position:absolute;inset:0;z-index:-1;background:var(--limb)}
+#stage .bearing {position:absolute;width:100%;height:98%;color:var(--accent);pointer-events:none;filter:drop-shadow(0 0 5px var(--flare))}
+.bearing text {font:12px Consolas,monospace;text-anchor:middle;fill:var(--ink);dominant-baseline:central}
+#stage .boardDoor {
+  position:absolute;bottom:.7rem;left:.8rem;border:1px solid var(--accent);border-left-width:4px;
+  background:var(--bg);color:var(--ink);letter-spacing:.13em;text-transform:uppercase;font-size:.82rem
+}
+#stage .boardDoor:hover {color:var(--accent)}
+.scopeBoard {background:var(--bg);border:1px solid var(--edge)}
+.scopeBoard svg {
+  background:radial-gradient(ellipse closest-side,var(--flare),transparent 39%),var(--limb),
+    radial-gradient(circle at center,var(--panel),var(--bg) 80%)
+}
+.scopeBoard .fiducial {stroke:currentColor;stroke-dasharray:3 5;opacity:.8}
+.scopeBoard .contact .beacon {filter:drop-shadow(0 0 5px var(--flare))}
+.scopeBoard .siteTag {font-family:Consolas,monospace}
+.scopeBoard .chartLegend {max-width:none;color:var(--ink);font-size:.9rem;border-top:1px solid var(--edge)}
+.siteList [aria-pressed=true] {border-left:5px solid var(--accent)}
+@media(max-width:900px) {
+  #hud #top {gap:.42rem .6rem}
+  #hud #bottom .gauges {flex-wrap:wrap;min-width:0}
+  #hud #bottom .quick {min-width:0}
+  #screen #stage {height:clamp(15rem,58vw,24rem)}
+  #stage .bearing {height:90%;top:0}
+  #stage .boardDoor {font-size:.72rem;left:.35rem;bottom:.35rem}
+  #hud #top .stat {padding-left:.4rem}
+}

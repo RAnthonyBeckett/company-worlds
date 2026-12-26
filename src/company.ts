@@ -27,7 +27,7 @@ order('found_company', (w, me, a) => {
   const c = w.add('company', { name, lead: me.id, founded_at: w.now(), trust: w.D.rules.trust.start, treasury: 0, tax: 0, goal: '', taxes_paid: 0, raided: [], lost: [], stages: 0, tier: 0 }); enter(w, me, c, 'officer'); news(w, `${me.name} has founded ${name}.`, undefined, 'politics'); w.emit('company_founded', { player: me, company: c }); return { msg: `${name} is open for business.`, open: 'company' };
 });
 export function enter(w: World, me: Rec, c: Rec, rank = 'member') {
-  w.add('membership', { company: c.id, player: me.id, rank, joined_at: w.now() }); for (const h of holdingsOf(w, me.id)) h.r.company = c.id; for (const r of w.where('join_request', r => r.player === me.id)) w.drop('join_request', r.id); w.emit('company_joined', { player: me, company: c });
+  w.add('membership', { company: c.id, player: me.id, rank, joined_at: w.now() }); for (const h of holdings(w,r=>r.owner===me.id||r.sponsor===me.id)) h.r.company = c.id; for (const r of w.where('join_request', r => r.player === me.id)) w.drop('join_request', r.id); w.emit('company_joined', { player: me, company: c });
 }
 order('ask_join', (w, me, a) => { if (company(w, me)) refuse('You are already in a company.'); const c = w.need('company', a.id, 'company'); if (w.find('join_request', r => r.player === me.id && r.company === c.id)) refuse('They already have your request.'); w.add('join_request', { player: me.id, company: c.id, t: w.now(), note: String(a.note ?? '').slice(0, 160) }); for (const o of officers(w, c.id)) alert(w, o.player, `${me.name} asks to join ${c.name}.`, { screen: 'company' }); return 'Your request is with their officers.'; });
 order('answer_join', (w, me, a) => { const { c } = mine_(w, me, true), r = w.need('join_request', a.id, 'request'); if (r.company !== c.id) refuse('That request went to somebody else.'); const p = w.get('player', r.player); w.drop('join_request', r.id); if (!p || company(w, p)) return 'They have already joined somebody.'; if (!a.yes) { alert(w, p.id, `${c.name} said no this time.`, { screen: 'company' }); return 'Turned down.'; } enter(w, p, c); alert(w, p.id, `You are now a member of ${c.name}.`, { kind: 'good', screen: 'company' }); alertCompany(w, c.id, `${p.name} has joined.`, { screen: 'company' }); return `${p.name} is in.`; });
@@ -56,12 +56,12 @@ startExtras.push((w, code) => { const i = code ? liveCode(w, code) : undefined; 
 
 // ---- handing out and taking back
 export function grant(w: World, c: Rec, v: { type: 'planet' | 'station'; r: Rec }, to: Rec) {
-  if (v.type === 'planet') { const own = v.r.origin; settle(w, v.r); colonize(w, v.r, { owner: to, company: c.id, origin: own ?? 'granted_by_company', gov: v.r.gov ?? 'independent' }); v.r.caretaker = null; to.known[v.r.point] = 1; } else { settleStation(w, v.r); v.r.owner = to.id; v.r.company = c.id; to.station = v.r.id; to.known[v.r.point] = 1; }
+  if (v.type === 'planet') { const own = v.r.origin; settle(w, v.r); colonize(w, v.r, { owner: to, company: c.id, origin: own ?? 'granted_by_company', gov: v.r.gov ?? 'independent' }); v.r.caretaker = null; v.r.sponsor=null; to.known[v.r.point] = 1; } else { settleStation(w, v.r); v.r.owner = to.id; v.r.sponsor=null; v.r.company = c.id; to.station = v.r.id; to.known[v.r.point] = 1; }
   if (v.r.origin !== 'granted_by_company') v.r.granted_to = to.id; v.r.autopilot = false; if (!to.started) { to.started = true; earn(w, to, w.D.rules.money.start_credits * 0.6, 'Starting money'); } alert(w, to.id, `${v.r.name} is yours to run for ${c.name}.`, { kind: 'good', screen: to.seat });
 }
 /** Takes somebody out of a place. It stays with the company if there is one, or opens to new players. */
 export function vacate(w: World, v: { type: 'planet' | 'station'; r: Rec }, keep: Rec | null) {
-  const r = v.r, o = w.get('player', r.owner); if (v.type === 'planet') settle(w, r); else settleStation(w, r); r.owner = null; r.granted_to = null; r.autopilot = false;
+  const r = v.r, o = w.get('player', r.owner); if (v.type === 'planet') settle(w, r); else settleStation(w, r); r.owner = null; r.sponsor=null; r.granted_to = null; r.autopilot = false;
   if (o) { if (v.type === 'planet') o.planet = w.find('planet', p => p.owner === o.id)?.id ?? null; else o.station = w.find('station', s => s.owner === o.id)?.id ?? null; }
   if (keep) { r.company = keep.id; if (v.type === 'planet') { r.status = 'caretaker'; r.caretaker = w.find('station', s => s.company === keep.id && s.orbits === r.id)?.id ?? null; } }
   else { r.company = null; for (const q of r.queue ?? []) if (q.job) w.drop('job', q.job); r.queue = []; if (v.type === 'planet') { const pr = w.find('project', p => p.place === r.id); if (pr) { if (pr.job) w.drop('job', pr.job); w.drop('project', pr.id); } r.status = 'free'; r.settled_at = null; r.caretaker = null; r.quota = null; r.leaving = null; } else r.open = true; }
@@ -78,7 +78,7 @@ order('assign', (w, me, a) => {
 
 // ---- leaving
 function depart(w: World, p: Rec, c: Rec) {
-  const m = membership(w, p)!; for (const h of holdingsOf(w, p.id)) if (h.r.company === c.id) { if (isGranted(h.r)) vacate(w, h, c); else h.r.company = null; } w.drop('membership', m.id); const left = w.where('membership', x => x.company === c.id).sort((a, b) => a.joined_at - b.joined_at);
+  const m = membership(w, p)!; for(const h of holdings(w,x=>x.sponsor===p.id&&x.company===c.id))h.r.company=null; for (const h of holdingsOf(w, p.id)) if (h.r.company === c.id) { if (isGranted(h.r)) vacate(w, h, c); else h.r.company = null; } w.drop('membership', m.id); const left = w.where('membership', x => x.company === c.id).sort((a, b) => a.joined_at - b.joined_at);
   if (!left.length) return dissolve(w, c, p); if (c.lead === p.id || !left.some(x => x.rank === 'officer')) succeed(w, c);
   if (p.seat !== 'ship' && !holdingsOf(w, p.id).length) alert(w, p.id, 'You have nowhere to run. You can start again elsewhere with your money and level.', { kind: 'warn', screen: 'pod' });
 }

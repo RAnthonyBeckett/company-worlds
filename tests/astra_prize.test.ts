@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {builders,makeWorld,person,doIt,allScreens} from './util.ts';
+import {learn,addCargo} from '../src/ship.ts';
+test('rival surrender yields dated intelligence, cargo reaches stores and stolen gear changes hands',()=>{
+ const {w}=makeWorld(),{pir,cap,gov,St,co}=builders(w),v=person(w);
+ doIt(w,v,'found_company',{name:'Rivals'});
+ const s=w.need('ship',pir.ship),x=w.need('ship',v.ship),id=x.point;
+ w.tx(()=>{learn(w,v,id);v.visits[id].t-=1234567;v.protected_until=0;
+ for(const h of [s,x]){h.point=St().point;h.docked=null;}addCargo(x,'alloy',30,0);});
+ doIt(w,pir,'attack',{ship:x.id});doIt(w,pir,'fight',{});doIt(w,v,'fight',{special:'surrender'});
+ assert.ok(s.stolen.alloy);assert.equal(co().reports[id].t,v.visits[id].t);
+ v.visits[id].places=[];assert.ok(co().reports[id].places.length);
+ assert.match(JSON.stringify(allScreens(w,gov.id).logbook),/Copied log/);
+ const prize=w.tx(()=>w.add('gear_item',{row:'pulse',owner:pir.id,from:'stolen',ship:null}));
+ const before=St().stock.alloy,q=s.stolen.alloy;
+ s.docked=St().id;doIt(w,pir,'prize');
+ assert.equal(St().stock.alloy,before+q);assert.equal(prize.locker,co().id);
+ const t=w.need('ship',cap.ship);t.docked=St().id;t.point=St().point;
+ doIt(w,cap,'prize',{item:prize.id});assert.equal(prize.owner,cap.id);
+});

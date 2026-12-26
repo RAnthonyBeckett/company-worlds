@@ -71,7 +71,7 @@ export function leave(w: World, t: Rec, id: string) {
 onJob('poker_turn', (w, j) => { const t = w.get('poker', j.table); if (!t || t.job !== j.id) return; t.job = null; t.key = null; if (!on_(t)) return go_on(w, t); const i = t.hand.at, s: Seat = t.seats[i]; s.missed = (s.missed ?? 0) + 1; say(t, `${s.name} took too long.`); move(tb(t), R(w), may(tb(t), i).call ? 'fold' : 'check'); if (s.missed >= T(w).misses && !s.gone) { go_on(w, t); if (w.get('poker', t.id)) leave(w, t, s.id); } else go_on(w, t); });
 onJob('poker_next', (w, j) => { const t = w.get('poker', j.table); if (!t || t.job !== j.id) return; t.job = null; if (!on_(t) && people(t).some(s => s.stack > 0) && !start(w, t)) { t.key = `next ${t.hands}`; say(t, 'Nobody to play against just now.'); } });
 on('hour', w => { for (const t of w.all('poker')) for (const { id } of people(t)) { const me = w.get('player', id); if (!me || me.removed || noDoor(w, me) || idle(w, me) > w.D.t.casino.stake.idle_minutes * MIN) leave(w, t, id); } });
-on('order', (w, { player: me, name }) => { if (['travel', 'undock', 'leave'].includes(name)) { const t = pokerOf(w, me); if (t) leave(w, t, me.id); } });
+on('order', (w, { player: me, name }) => { if (['travel', 'dock', 'undock', 'leave'].includes(name)) { const t = pokerOf(w, me); if (t) leave(w, t, me.id); } });
 
 // ---- the buttons
 const buy = (w: World, me: Rec, t: Rec, have: number, amount: any) => { const L = w.D.row('poker', t.level), n = Math.round(Number(amount)); if (!(n > 0) || have + n < L.buy_min) refuse(`You need at least ${cr(L.buy_min)} in chips at this table.`); if (have + n > L.buy_max) refuse(`The most you can bring to this table is ${cr(L.buy_max)}.`); spend(w, me, n, 'Casino: Poker, chips'); return n; };

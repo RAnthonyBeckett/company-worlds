@@ -1,5 +1,6 @@
 {
   "_help": "Fight orders and their numbers. deal and take multiply damage given and received. hit is added to the hit chance.",
+  "departed": "That ship has left the fight.",
   "targets": [
     { "id": "shields", "name": "Shields", "text": "Strips shields faster." },
     { "id": "weapons", "name": "Weapons", "text": "Hurts less, and dulls their guns." },

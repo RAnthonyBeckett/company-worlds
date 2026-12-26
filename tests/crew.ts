@@ -16,7 +16,10 @@ export class Hand {
   get me() { return fresh(this.w, 'player', this.id); } get s() { return this.w.get('ship', this.me.ship)!; } get st() { return this.w.get('station', this.me.station)!; } get min() { return (this.w.now() - this.t0) / MIN; }
   can(name: string, args: any = {}) { try { doIt(this.w, this.id, name, args); return true; } catch (e: any) { const k = `${name}: ${e.message}`; this.no[k] = (this.no[k] ?? 0) + 1; return false; } }
   mark(k?: string) { if (k) this.marks[k] ??= this.min; for (let l = 2; l <= level(this.w, this.me); l++) this.marks['L' + l] ??= this.min; }
-  wait(ms: number) { for (let left = ms; left > 0; left -= STEP) { pass(this.w, this.c, Math.min(STEP, left)); this.mark(); } } get here() { return this.min < this.end; }
+  wait(ms: number) { for (let left = ms; left > 0; left -= STEP) { pass(this.w, this.c, Math.min(STEP, left));
+      // The scripted pilot is at the controls. A new blocking hail needs an answer.
+      if(this.s?.hail) this.can('choose',{id:this.s.hail,choice:'pay'});
+      this.mark(); } } get here() { return this.min < this.end; }
   till(m: number) { while (this.min < m) { pass(this.w, this.c, Math.min(10 * MIN, (m - this.min) * MIN)); this.mark(); } }
   play(days: number, plan = sittings(days)) { for (const [at, n] of plan) { this.till(at); this.end = at + n; if (this.role === 'commander') this.desk(); else this.fly(); if (at === 0) this.early = Object.keys(this.me.firsts ?? {}).length; } this.till(days * 1440); return this; }
 

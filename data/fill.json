@@ -1,0 +1,7 @@
+{
+  "share":0.5, "label":"Fill the tank", "short":"One jump",
+  "warn":"Most of your money goes into this tank. Pay {cost} and leave {rest}?",
+  "changed":"Check the price again before buying that much fuel.",
+  "auto":"The autopilot left the pump alone. A fill would take most of your credits.",
+  "full":"Tank is full", "none":"No fuel to be had here.", "closed":"They are not selling fuel."
+}

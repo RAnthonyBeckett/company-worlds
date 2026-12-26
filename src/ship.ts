@@ -1,5 +1,7 @@
+import { observe } from './observations.ts';
 // The captain's half of the game: ships, jumps, docks, trade, mining, wrecks, shipyards.
 import { World, refuse, clamp, HOUR, MIN, span, onJob, on, type Rec } from './world.ts';
+import { dockTags, mineTags, arrivalTags } from './clip_tags.ts';
 import { cue, order, orders, earn, spend, cr, xp, align, trust, level, shipOf, alert, owe, profitToDebt, company, pointName, news, sameSide, debtOf } from './people.ts';
 import { jumpSeconds } from './pace.ts';
 import { path, visible, links, distances, placesAt } from './map.ts';
@@ -18,10 +20,24 @@ export function newShip(w: World, me: Rec, hull: string, point: string, name?: s
   const h = w.D.row('ships', hull), s = w.add('ship', { owner: me.id, name: name ?? `${me.name}'s ${h.name}`, hull, point, docked: null, hp: h.hull, parts: { shields: 100, weapons: 100, engines: 100, hold: 100 }, tank: h.tank, cargo: {}, cost: {}, stolen: {}, trip: null, busy: null, cool_until: 0, standing: [], avoid: [] });
   me.ship = s.id; learn(w, me, point); return s;
 }
-export function learn(w: World, me: Rec, point: string) { me.known[point] = 1; }
+export function surveyStop(w:World,me:Rec,point:string,t:number|null) {
+  const T=w.D.t.bodies;
+  const rock=w.need('point',point).bodies.filter((b:any)=>b.kind!=='moon').map((b:any)=>({
+    name:b.name,goods:Object.keys([...T.asteroids,...T.giants].find(x=>x.id===b.cls)?.yield??{})
+  }));
+  const places=placesAt(w,point).map(p=>({id:p.id,name:p.name,kind:w.get('planet',p.id)?'planet':'station',empty:!canDock(p)}));
+  const wrecks=w.where('derelict',d=>d.point===point && d.found_by.includes(me.id)).map(d=>d.name);
+  return {t,rock,places,wrecks,...(t?{board:observe(w,point)}:{})};
+}
+export function learn(w: World, me: Rec, point: string) {
+  if(!me.visits) me.oldCharts=Object.keys(me.known);
+  me.known[point]=1;
+  (me.visits??={})[point]=surveyStop(w,me,point,w.now());
+}
 export const mine = (w: World, me: Rec): Rec => shipOf(w, me) ?? refuse('You have no ship.');
 const inTrip = (s: Rec) => !!s.trip;
 export function mustBeFree(w: World, s: Rec) {
+  if (s.hail || s.chase) refuse(w.D.t.pursuit.answer);
   if (s.trip) refuse('Your ship is between jumps. Stop the autopilot first.');
   if (s.battle && w.get('battle', s.battle)) refuse('You are in a fight.');
   if (s.siege && w.get('siege', s.siege)) refuse('Your ship is part of an attack on a world or station. Break off first.');
@@ -61,25 +77,30 @@ export function launch(w: World, me: Rec, pts: string[], dockAt: Record<number, 
   if (!loop && s.tank < need + heavy) refuse(`That trip needs ${need + heavy} fuel and the tank holds ${s.tank}. Refuel, or pick a nearer stop.`);
   s.tank -= heavy; s.docked = null; s.trip = { path: pts, i: 0, dock: dockAt, loop }; jump(w, s, 0);
 }
-function heavyLaunch(w: World, s: Rec) { const p = w.get('planet', s.docked); return p && w.D.row('planet_types', p.type).launch > 1 ? w.D.rules.travel.launch_fuel_heavy : 0; }
-function jump(w: World, s: Rec, wait: number) {
+export function heavyLaunch(w: World, s: Rec) { const p = w.get('planet', s.docked); return p && w.D.row('planet_types', p.type).launch > 1 ? w.D.rules.travel.launch_fuel_heavy : 0; }
+export function jump(w: World, s: Rec, wait: number) {
   const f = fuelNeed(w, s); if (s.tank < f) { s.trip = null; alert(w, s.owner, 'Autopilot stopped: the tank is empty. Buy fuel or ask for a tow.', { kind: 'warn', screen: 'map' }); return; }
+  if(s.owner) learn(w,w.need('player',s.owner),s.point);
   s.tank -= f; s.moving = true;
   w.job('jump', w.now() + (wait + jumpSeconds(w, s)) * 1000, { ship: s.id, player: s.owner, title: `Jump to ${pointName(w, s.trip.path[s.trip.i + 1])}` });
 }
 onJob('jump', (w, j) => {
   const s = w.get('ship', j.ship); if (!s?.trip) { if (s) s.moving = false; return; }
-  const T = s.trip; T.i++; s.point = T.path[T.i]; s.moving = false; const me = w.get('player', s.owner)!; learn(w, me, s.point);
+  const T = s.trip; T.i++; s.point = T.path[T.i]; s.moving = false; s.fromPoint=T.path[T.i-1]; const me = w.get('player', s.owner)!; learn(w, me, s.point);
   w.emit('arrive', { ship: s, player: me, point: s.point, last: T.i === T.path.length - 1 });
-  if (!s.trip) return; // something at this stop ended the trip
+  if (!s.trip || s.chase || s.hail) return;
+  finishArrival(w,s);
+});
+export function finishArrival(w:World,s:Rec) {
+  const T=s.trip, me=w.need('player',s.owner);
   const cool = s.cool_until > w.now() ? Math.ceil((s.cool_until - w.now()) / 1000) : w.D.rules.travel.cooldown_quiet_seconds;
   const dock = T.dock[T.i]; if (dock) tryDock(w, me, s, dock, true);
   if (T.stop || T.i === T.path.length - 1) {
     if (T.loop && !T.stop) { const back = [...T.path].reverse(), d: any = {}; for (const [k, v] of Object.entries(T.dock)) d[T.path.length - 1 - Number(k)] = v; s.trip = { path: back, i: 0, dock: d, loop: true }; s.docked = null; return jump(w, s, cool); }
-    s.trip = null; cue(me, { event: 'jump', phase: 'arrival' }); alert(w, me.id, `Arrived at ${pointName(w, s.point)}.`, { screen: 'market', key: 'trip' }); return;
+    s.trip = null; cue(me, arrivalTags(w,s)); alert(w, me.id, `Arrived at ${pointName(w, s.point)}.`, { screen: 'market', key: 'trip' }); return;
   }
   s.docked = null; jump(w, s, cool);
-});
+}
 
 order('travel', (w, me, a) => {
   const s = mine(w, me); let pts: string[], docks: Record<number, string> = {};
@@ -92,7 +113,11 @@ order('travel', (w, me, a) => {
     const stops = [...(Array.isArray(a.stops) ? a.stops : String(a.stops ?? '').split(/[ ,]+/).filter(Boolean)).map((n: any) => toPoint(w, n)), toPoint(w, a.to)];
     pts = [s.point]; for (const p of stops) { if (p === pts[pts.length - 1]) continue; pts.push(...plan(w, me, p, a.mode, pts[pts.length - 1]).slice(1)); const d = defaultDock(w, p); if (d) docks[pts.length - 1] = d; }
   }
-  const end = pts.length - 1; const d = a.dock && w.get('station', a.dock)?.point === pts[end] ? a.dock : defaultDock(w, pts[end]); if (d) docks[end] = d;
+  const end = pts.length - 1; const atEnd=(id:string)=>{ const p=w.get('station',id)??w.get('planet',id); return p && p.point===pts[end] && canDock(p); };
+  if(a.dock && !atEnd(a.dock)) refuse(w.D.t.job_routes.stale);
+  const mission=w.find('mission',m=>m.player===me.id && m.state==='active' && atEnd(m.data.place??m.data.works));
+  const d=a.dock ?? mission?.data.place ?? mission?.data.works ?? defaultDock(w,pts[end]);
+  if(d) docks[end]=d;
   if (a.loop) docks[0] = defaultDock(w, pts[0])!;
   launch(w, me, pts, docks, !!a.loop);
   const secs = end * jumpSeconds(w, s);
@@ -104,7 +129,7 @@ export function toPoint(w: World, v: any): string {
 export function defaultDock(w: World, point: string): string | undefined {
   const s = w.where('station', s => s.point === point && !s.satellite_of); return (s.find(x => x.kind === 'republic') ?? s.find(x => !x.npc) ?? s[0])?.id;
 }
-order('stop', (w, me) => { const s = mine(w, me); if (!s.trip) refuse('The autopilot is not running.'); s.trip.stop = true; return 'The ship will hold at the next stop.'; });
+order('stop', (w, me) => { const s = mine(w, me); if (s.chase) refuse(w.D.t.pursuit.running); if (!s.trip) refuse('The autopilot is not running.'); s.trip.stop = true; return 'The ship will hold at the next stop.'; });
 order('avoid', (w, me, a) => { const s = mine(w, me), p = toPoint(w, a.point); s.avoid = s.avoid.includes(p) ? s.avoid.filter((x: string) => x !== p) : [...s.avoid, p]; return s.avoid.includes(p) ? 'Marked. Routes will go around it.' : 'Mark removed.'; });
 order('tow', (w, me) => {
   const s = mine(w, me); mustBeFree(w, s); const d = distances(w, s.point);
@@ -116,13 +141,14 @@ order('tow', (w, me) => {
 
 // ---- docking
 export const dockHooks: ((w: World, me: Rec, s: Rec, place: Rec) => string | null)[] = [];
+export const canDock = (p:Rec) => isPort(p) || !!p.owner || !!p.sponsor || p.status === 'npc' || p.status === 'caretaker';
 export function tryDock(w: World, me: Rec, s: Rec, id: string, auto = false): string {
   const place = w.get('station', id) ?? w.get('planet', id); if (!place || place.point !== s.point) return refuse('That dock is not here.');
-  if (!isPort(place) && !place.owner && place.status !== 'npc' && place.status !== 'caretaker') return refuse('Nobody is there to dock with.');
+  if (!canDock(place)) return refuse(w.D.t.navigation.noDock);
   for (const h of dockHooks) { const no = h(w, me, s, place); if (no) { if (!auto) alert(w, me.id, no, { kind: 'warn', screen: 'map', key: 'dock' }); else alert(w, me.id, `${place.name}: ${no}`, { kind: 'warn', screen: 'map' }); s.refused = { at: id, why: no, t: w.now() }; return no; } }
   s.docked = id; s.refused = null; remember(w, me, place); w.emit('dock', { player: me, ship: s, place }); standing(w, me, s, place); return '';
 }
-order('dock', (w, me, a) => { const s = mine(w, me); if (s.moving) refuse('You are between jumps.'); mustBeFree(w, s); const no = tryDock(w, me, s, String(a.at)); return no ? { msg: no } : { msg: 'Docked.', clip: { shows: 'dock' }, open: 'market' }; });
+order('dock', (w, me, a) => { const s = mine(w, me); if (s.moving) refuse('You are between jumps.'); mustBeFree(w, s); const no = tryDock(w, me, s, String(a.at)); return no ? { msg: no } : { msg: 'Docked.', clip: dockTags(w,placeOf(w,s)), open: 'market' }; });
 order('undock', (w, me) => { const s = mine(w, me); mustBeFree(w, s); s.docked = null; return 'You are clear of the dock.'; });
 
 export function placeOf(w: World, s: Rec): Rec { return w.get('station', s.docked) ?? w.get('planet', s.docked) ?? refuse('You are not docked anywhere.'); }
@@ -135,7 +161,8 @@ export function deals(w: World, p: Rec): { sells: string[]; buys: string[] } {
 export function remember(w: World, me: Rec, p: Rec) {
   refreshStock(w, p); const d = deals(w, p), prices: any = {};
   for (const g of d.sells) prices[g] = { ...(prices[g] ?? {}), buy: quote(w, p, g, 1, 'buy') }; for (const g of d.buys) prices[g] = { ...(prices[g] ?? {}), sell: quote(w, p, g, 1, 'sell') };
-  me.ports[p.id] = { t: w.now(), prices };
+  learn(w,me,p.point);
+  me.ports[p.id] = { t: w.now(), prices, point:p.point, name:p.name };
 }
 
 // ---- trade
@@ -181,17 +208,31 @@ order('standing_add', (w, me, a) => { const s = mine(w, me); w.D.good(String(a.g
 order('standing_drop', (w, me, a) => { mine(w, me).standing.splice(Number(a.i) || 0, 1); return 'Standing order removed.'; });
 function standing(w: World, me: Rec, s: Rec, p: Rec) {
   const d = deals(w, p);
-  if (s.trip && s.tank < shipStats(w, s).tank / 2) try { orders.get('refuel')!(w, me, {}); } catch { /* no fuel here: the next stop may have some */ }
+  if (s.trip && s.tank < shipStats(w, s).tank / 2) try { orders.get('refuel')!(w, me, {auto:true}); } catch { /* no fuel here: the next stop may have some */ }
   for (const o of [...s.standing].sort((a: any, b: any) => (a.side === 'sell' ? 0 : 1) - (b.side === 'sell' ? 0 : 1))) try {
     if (o.side === 'sell' && d.buys.includes(o.good) && s.cargo[o.good] && quote(w, p, o.good, 1, 'sell') >= o.limit) sell(w, me, s, o.good, Math.min(o.qty, s.cargo[o.good]));
     if (o.side === 'buy' && d.sells.includes(o.good)) { const u = quote(w, p, o.good, 1, 'buy'); const q = Math.min(o.qty, room(w, s), Math.floor(me.credits / (u * 1.05)), Math.floor(p.stock[o.good])); if (u <= o.limit && q > 0) buy(w, me, s, o.good, q); }
   } catch { /* a standing order that no longer fits is skipped, never fatal */ }
 }
+export function pump(w:World,me:Rec,s:Rec,p:Rec,qty?:number) {
+  const T=w.D.t.fill, want=Math.min(qty??Infinity,shipStats(w,s).tank-s.tank);
+  if(want<=0) return {off:T.full};
+  refreshStock(w, p); const have = Math.floor(p.stock.fuel ?? 0), q = Math.min(want, have); if (!q || (isPort(p) && !p.sells.includes('fuel') && !p.buys.includes('fuel'))) return {off:T.none};
+  if (!isPort(p) && p.status !== 'npc' && !deals(w, p).sells.includes('fuel') && p.owner !== me.id) return {off:T.closed};
+  const cost = p.owner === me.id ? 0 : quote(w, p, 'fuel', q, 'buy');
+  const confirm=cost>0 && cost>=me.credits*T.share && cost<=me.credits
+    ? T.warn.replace('{cost}',cr(cost)).replace('{rest}',cr(me.credits-cost)) : undefined;
+  return {q,cost,confirm};
+}
 order('refuel', (w, me, a) => {
-  const s = mine(w, me), p = placeOf(w, s), st = shipStats(w, s), want = Math.min(a.qty ? wholeNumber(a.qty) : 1e9, st.tank - s.tank); if (want <= 0) refuse('The tank is full.');
-  refreshStock(w, p); const have = Math.floor(p.stock.fuel ?? 0), q = Math.min(want, have); if (!q || (isPort(p) && !p.sells.includes('fuel') && !p.buys.includes('fuel'))) refuse('No fuel to be had here.');
-  if (!isPort(p) && p.status !== 'npc' && !deals(w, p).sells.includes('fuel') && p.owner !== me.id) refuse('They are not selling fuel.');
-  const cost = p.owner === me.id ? 0 : quote(w, p, 'fuel', q, 'buy'); spend(w, me, cost, `Fuel at ${p.name}`); p.stock.fuel -= q; s.tank += q; if (cost) payPlace(w, p, cost, 'Fuel sale'); return `Took on ${q} fuel for ${cr(cost)}.`;
+  const s=mine(w,me),p=placeOf(w,s), bill=pump(w,me,s,p,a.qty==null?undefined:wholeNumber(a.qty));
+  if(bill.off) refuse(bill.off);
+  const cost=bill.cost!,q=bill.q!;
+  if(bill.confirm && (a.cost!==cost || a.balance!==me.credits || a.units!==q)){
+    if(a.auto){alert(w,me.id,w.D.t.fill.auto,{screen:'market',kind:'warn',key:'pump'});return w.D.t.fill.auto;}
+    refuse(w.D.t.fill.changed);
+  }
+  spend(w, me, cost, `Fuel at ${p.name}`); p.stock.fuel -= q; s.tank += q; if (cost) payPlace(w, p, cost, 'Fuel sale'); return `Took on ${q} fuel for ${cr(cost)}.`;
 });
 export function repairCost(w: World, s: Rec) { const st = shipStats(w, s), M = w.D.rules.money; return Math.round((st.hull - s.hp) * M.repair_per_hull_point + Object.values(s.parts as Record<string, number>).reduce((a, v) => a + 100 - v, 0) * M.repair_per_part_point); }
 order('repair', (w, me) => {
@@ -211,7 +252,7 @@ const bodyOf = (w: World, s: Rec, id: any) => w.get('point', s.point)?.bodies.fi
 order('mine', (w, me, a) => {
   const s = mine(w, me); mustBeFree(w, s); const b = bodyOf(w, s, a.body) ?? refuse('There is nothing like that to mine here.'); if (room(w, s) < 1) refuse('Your hold is full.'); s.docked = null;
   const minutes = clamp(Number(a.minutes) || (Number(a.hours) || 0) * 60 || fillMinutes(w, s, b.rich), 1, 720);
-  s.busy = w.job('mine', w.now() + minutes * MIN, { ship: s.id, player: me.id, body: b.id, hours: minutes / 60, title: `Mining ${b.name}` }).id; return { msg: `Mining for ${span(minutes * MIN)}. Stop whenever you like and keep what you have.`, clip: { shows: 'mine' } };
+  s.busy = w.job('mine', w.now() + minutes * MIN, { ship: s.id, player: me.id, body: b.id, hours: minutes / 60, title: `Mining ${b.name}` }).id; return { msg: `Mining for ${span(minutes * MIN)}. Stop whenever you like and keep what you have.`, clip: mineTags(b) };
 });
 /** Puts what was dug into the hold, and says what it was. */
 function dig(w: World, me: Rec, s: Rec, b: any, hours: number): string {
@@ -231,17 +272,19 @@ order('scan_deep', (w, me) => { const s = mine(w, me); mustBeFree(w, s); s.busy 
 onJob('scan_deep', (w, j) => {
   const s = w.get('ship', j.ship); if (!s || s.busy !== j.id) return; s.busy = null; const me = w.get('player', j.player)!, st = shipStats(w, s); let n = 0;
   for (const d of w.where('derelict', d => d.point === s.point)) { n++; const c = clamp(0.35 + st.scan * 0.15, 0, 0.95); (d.reads ??= {})[me.id] = { sure: Math.round(c * 100), trap: w.chance(c) ? !!d.trap : !d.trap }; if (!d.found_by.includes(me.id)) d.found_by.push(me.id); w.emit('derelict_found', { player: me, derelict: d }); }
+  learn(w,me,s.point);
+  w.emit('creature_scan',{player:me});
   s.scanned = { point: s.point, t: w.now() }; alert(w, me.id, n ? `Scan finished: ${n} wreck${n > 1 ? 's' : ''} found.` : 'Scan finished. Nothing hidden here.', { screen: 'scan' });
 });
 order('board', (w, me, a) => {
   const s = mine(w, me); mustBeFree(w, s); const d = w.need('derelict', a.id, 'wreck'); if (d.point !== s.point) refuse('That wreck is somewhere else.');
-  w.drop('derelict', d.id);
+  w.drop('derelict', d.id); learn(w,me,s.point);
   if (d.trap) { const loss = Math.round(shipStats(w, s).hull * (0.2 + w.rand() * 0.25)); s.hp = Math.max(1, s.hp - loss); s.cool_until = w.now() + w.D.rules.travel.cooldown_hot_seconds * 1000; w.emit('trap', { player: me, ship: s, by: d.trap }); return { msg: `It was a trap. The wreck blew as you came alongside: ${loss} hull damage, and somebody now knows where you are.`, clip: { event: 'fight', result: 'hit' } }; }
   earn(w, me, d.value, `Salvage from ${d.name}`); xp(w, me, 'salvage', d.id); const q = Math.min(room(w, s), w.int(5, 40)); if (q) addCargo(s, 'alloy', q, 0);
   const cheap = w.D.rows('gear').filter(g => g.level <= level(w, me) && !g.commission); let extra = ''; if (w.chance(0.3) && cheap.length) { const g = w.pick(cheap); w.add('gear_item', { row: g.id, owner: me.id, ship: null, from: 'salvaged', t: w.now() }); extra = ` and a working ${g.name}`; }
   w.emit('salvaged', { player: me, value: d.value, id: d.id }); return { msg: `Stripped: ${cr(d.value)} in parts, ${q} alloy${extra}.`, clip: { event: 'salvage' } };
 });
-order('tow_wreck', (w, me, a) => { const s = mine(w, me); mustBeFree(w, s); if (s.towing) refuse('You are already towing a wreck.'); const d = w.need('derelict', a.id, 'wreck'); if (d.point !== s.point) refuse('That wreck is somewhere else.'); w.drop('derelict', d.id); s.towing = { id: d.id, name: d.name, value: Math.round(d.value * 1.8), trap: d.trap }; return `${d.name} is on the line. The Boneyard pays best for it.`; });
+order('tow_wreck', (w, me, a) => { const s = mine(w, me); mustBeFree(w, s); if (s.towing) refuse('You are already towing a wreck.'); const d = w.need('derelict', a.id, 'wreck'); if (d.point !== s.point) refuse('That wreck is somewhere else.'); w.drop('derelict', d.id); learn(w,me,s.point); s.towing = { id: d.id, name: d.name, value: Math.round(d.value * 1.8), trap: d.trap }; return `${d.name} is on the line. The Boneyard pays best for it.`; });
 on('dock', (w, { player: me, ship: s, place: p }) => { if (p.junkyard && s.towing) { const t = s.towing; s.towing = null; earn(w, me, t.value, `Sold wreck ${t.name}`); xp(w, me, 'salvage', t.name); w.emit('salvaged', { player: me, value: t.value, id: t.id }); alert(w, me.id, `The Boneyard paid ${cr(t.value)} for ${t.name}.`, { kind: 'good', screen: 'market' }); } });
 order('marker', (w, me, a) => { const s = mine(w, me), t = String(a.text ?? '').trim().slice(0, 80); if (!t) refuse('Write something on the marker.'); const old = w.find('marker', m => m.by === me.id && m.point === s.point); if (old) old.text = t; else w.add('marker', { by: me.id, point: s.point, text: t, t: w.now() }); return 'Marker left. You and your company can see it.'; });
 
@@ -281,8 +324,8 @@ order('pay_debt', (w, me, a) => { const k = String(a.to) as any; if (!['ship', '
 
 // ---- NPC traffic: moves on its own, trades a little, never builds up a backlog while the host is off
 onJob('npc_move', (w, j) => {
-  const s = w.get('ship', j.ship); if (!s) return; const N = w.D.rules.npc;
-  if (w.realNow() - w.now() > N.lag_skip_hours * HOUR) { w.job('npc_move', w.realNow() + w.int(1, N.jump_minutes) * MIN, { ship: s.id }); return; }
+  const s = w.get('ship', j.ship); if (!s || s.manual) return; const N = w.D.rules.npc;
+  if (!w.skipping && w.realNow() - w.now() > N.lag_skip_hours * HOUR) { w.job('npc_move', w.realNow() + w.int(1, N.jump_minutes) * MIN, { ship: s.id }); return; }
   if (!s.battle) { const o = links(w).get(s.point)!.filter(x => visible(w, x)); if (o.length) s.point = w.pick(o); w.emit('npc_arrive', { ship: s, point: s.point }); }
   if (w.get('ship', s.id)) w.job('npc_move', w.now() + w.int(Math.ceil(N.jump_minutes / 2), N.jump_minutes * 2) * MIN, { ship: s.id });
 });

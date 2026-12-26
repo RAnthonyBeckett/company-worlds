@@ -214,6 +214,7 @@
   },
   {
    "id": "jump_arrival_1",
+   "location": "planet",
    "kind": "clip",
    "name": "Jump arrival, at a planet",
    "brief": "Ship drops in above a world.",
@@ -235,6 +236,7 @@
   },
   {
    "id": "jump_arrival_2",
+   "location": "station",
    "kind": "clip",
    "name": "Jump arrival, at a station",
    "brief": "Ship drops in with a station ahead.",
@@ -256,6 +258,7 @@
   },
   {
    "id": "jump_arrival_3",
+   "location": "deep",
    "kind": "clip",
    "name": "Jump arrival, deep space",
    "brief": "Ship drops in to nothing but stars.",
@@ -277,6 +280,7 @@
   },
   {
    "id": "jump_arrival_4",
+   "location": "trouble",
    "kind": "clip",
    "name": "Jump arrival, into trouble",
    "brief": "Ship drops in with weapons fire ahead.",
@@ -298,6 +302,7 @@
   },
   {
    "id": "dock_1",
+   "location": "republic",
    "kind": "clip",
    "name": "Dock, Republic port",
    "brief": "Clean white dock, guide lights, a clamp closing.",
@@ -322,6 +327,7 @@
   },
   {
    "id": "dock_2",
+   "location": "republic",
    "kind": "clip",
    "name": "Dock, Republic port, night",
    "brief": "The same dock with the lights down.",
@@ -346,6 +352,7 @@
   },
   {
    "id": "dock_3",
+   "location": "independent",
    "kind": "clip",
    "name": "Dock, independent station",
    "brief": "A patched-up dock with hand-painted signs.",
@@ -370,6 +377,7 @@
   },
   {
    "id": "dock_4",
+   "location": "independent",
    "kind": "clip",
    "name": "Dock, independent station, busy",
    "brief": "A crowded dock, crew shouting over cargo.",
@@ -394,6 +402,7 @@
   },
   {
    "id": "dock_5",
+   "location": "player",
    "kind": "clip",
    "name": "Dock, player station",
    "brief": "A small new dock with one arm.",
@@ -418,6 +427,7 @@
   },
   {
    "id": "dock_6",
+   "location": "planet",
    "kind": "clip",
    "name": "Dock, planet pad",
    "brief": "A landing pad in dust, floodlit.",
@@ -442,6 +452,7 @@
   },
   {
    "id": "dock_7",
+   "location": "junkyard",
    "kind": "clip",
    "name": "Dock, junkyard",
    "brief": "Hulks stacked in rows, a crane moving.",
@@ -466,6 +477,7 @@
   },
   {
    "id": "dock_8",
+   "location": "inspection",
    "kind": "clip",
    "name": "Dock, inspection",
    "brief": "Two officers walk toward the ramp.",
@@ -725,7 +737,7 @@
    "kind": "clip",
    "name": "Street, clinic door",
    "brief": "A door with a queue outside it.",
-   "file": "clips/street_2.mp4",
+   "file": "clips/clinic_queue.mp4",
    "start": null,
    "end": null,
    "width": 1920,
@@ -734,14 +746,13 @@
    "seconds_max": 10,
    "loop": false,
    "format": "MP4 (H.264), 30 fps",
-   "source": "The Phantom Empire (1935), chapter 10",
-   "credit": "The Phantom Empire (1935), chapter 10",
-   "rights": "Public domain film",
+   "source": "",
+   "credit": "",
+   "rights": "",
    "shows": [
     "street",
     "clinic"
-   ],
-   "fallback": "still_street"
+   ]
   },
   {
    "id": "street_3",
@@ -837,7 +848,7 @@
    "kind": "clip",
    "name": "Street, works district",
    "brief": "Pipes, steam and shift workers.",
-   "file": "clips/street_7.mp4",
+   "file": "clips/shift_workers.mp4",
    "start": null,
    "end": null,
    "width": 1920,
@@ -846,14 +857,13 @@
    "seconds_max": 10,
    "loop": false,
    "format": "MP4 (H.264), 30 fps",
-   "source": "The Phantom Empire (1935), chapter 10; The Phantom Empire (1935), chapter 7",
-   "credit": "The Phantom Empire (1935), chapter 10; The Phantom Empire (1935), chapter 7",
-   "rights": "Public domain film",
+   "source": "",
+   "credit": "",
+   "rights": "",
    "shows": [
     "street",
     "factory"
-   ],
-   "fallback": "still_street"
+   ]
   },
   {
    "id": "street_8",
@@ -880,6 +890,7 @@
   },
   {
    "id": "mine_1",
+   "location": "belt",
    "kind": "clip",
    "name": "Mining, belt drill",
    "brief": "A ship holds beside a rock, laser on.",
@@ -901,6 +912,7 @@
   },
   {
    "id": "mine_2",
+   "location": "belt",
    "kind": "clip",
    "name": "Mining, belt haul",
    "brief": "Broken ore streaming into a hold.",
@@ -922,6 +934,7 @@
   },
   {
    "id": "mine_3",
+   "location": "ice",
    "kind": "clip",
    "name": "Mining, ice belt",
    "brief": "Pale ice breaking up in sunlight.",
@@ -943,6 +956,7 @@
   },
   {
    "id": "mine_4",
+   "location": "giant",
    "kind": "clip",
    "name": "Mining, giant scoop",
    "brief": "A scoop trailing through cloud tops.",
@@ -964,6 +978,7 @@
   },
   {
    "id": "mine_5",
+   "location": "surface",
    "kind": "clip",
    "name": "Mining, surface mine",
    "brief": "A pit with haulers climbing out.",
@@ -985,6 +1000,7 @@
   },
   {
    "id": "mine_6",
+   "location": "wreck",
    "kind": "clip",
    "name": "Mining, wreck",
    "brief": "Torches working along a dead hull.",
@@ -1365,6 +1381,7 @@
   },
   {
    "id": "alert_2",
+   "location": "distress",
    "kind": "clip",
    "name": "Alert, bad signal",
    "brief": "A face on a tearing, noisy screen, calling for help.",
@@ -1386,6 +1403,7 @@
   },
   {
    "id": "alert_3",
+   "location": "fleet",
    "kind": "clip",
    "name": "Alert, incoming fleet",
    "brief": "A huge fleet, seen through static.",
@@ -3045,6 +3063,136 @@
    "credit": "William Tell galop by Gioachino Rossini (1829), played by a script for this game",
    "rights": "Public domain tune, original recording",
    "cue": "music_races"
+  },
+  {
+   "id": "avatar_n01",
+   "kind": "picture",
+   "name": "Ira Venn",
+   "brief": "Head and shoulders. Ira Venn. NPC only.",
+   "file": "avatars/avatar_n01.png",
+   "width": 512,
+   "height": 512,
+   "loop": false,
+   "format": "PNG or JPG",
+   "source": null,
+   "credit": null,
+   "rights": null,
+   "avatar": "n01"
+  },
+  {
+   "id": "avatar_n02",
+   "kind": "picture",
+   "name": "Marshal Keel",
+   "brief": "Head and shoulders. Marshal Keel. NPC only.",
+   "file": "avatars/avatar_n02.png",
+   "width": 512,
+   "height": 512,
+   "loop": false,
+   "format": "PNG or JPG",
+   "source": null,
+   "credit": null,
+   "rights": null,
+   "avatar": "n02"
+  },
+  {
+   "id": "avatar_n03",
+   "kind": "picture",
+   "name": "Pell Moss",
+   "brief": "Head and shoulders. Pell Moss. NPC only.",
+   "file": "avatars/avatar_n03.png",
+   "width": 512,
+   "height": 512,
+   "loop": false,
+   "format": "PNG or JPG",
+   "source": null,
+   "credit": null,
+   "rights": null,
+   "avatar": "n03"
+  },
+  {
+   "id": "sound_hail",
+   "kind": "sound",
+   "name": "Incoming hail",
+   "brief": "A clipped double chirp.",
+   "file": "sound/hail.mp3",
+   "width": 0,
+   "height": 0,
+   "seconds_min": 0.1,
+   "seconds_max": 2,
+   "loop": false,
+   "format": "MP3 or OGG",
+   "source": null,
+   "credit": null,
+   "rights": null,
+   "cue": "hail"
+  },
+  {
+   "id": "sound_regular",
+   "kind": "sound",
+   "name": "Familiar face",
+   "brief": "One dry recognition ping.",
+   "file": "sound/regular.mp3",
+   "width": 0,
+   "height": 0,
+   "seconds_min": 0.1,
+   "seconds_max": 2,
+   "loop": false,
+   "format": "MP3 or OGG",
+   "source": null,
+   "credit": null,
+   "rights": null,
+   "cue": "regular"
+  },
+  {
+   "id": "sound_placement",
+   "kind": "sound",
+   "name": "System placement",
+   "brief": "A latch going home.",
+   "file": "sound/placement.mp3",
+   "width": 0,
+   "height": 0,
+   "seconds_min": 0.1,
+   "seconds_max": 2,
+   "loop": false,
+   "format": "MP3 or OGG",
+   "source": null,
+   "credit": null,
+   "rights": null,
+   "cue": "placement"
+  },
+  {
+   "id": "sound_fleet_order",
+   "kind": "sound",
+   "name": "Fleet orders",
+   "brief": "A quiet confirmation pair.",
+   "file": "sound/fleet_order.mp3",
+   "width": 0,
+   "height": 0,
+   "seconds_min": 0.1,
+   "seconds_max": 2,
+   "loop": false,
+   "format": "MP3 or OGG",
+   "source": null,
+   "credit": null,
+   "rights": null,
+   "cue": "fleet_order"
+  },
+  {
+   "id": "sound_creature",
+   "kind": "sound",
+   "name": "Creature found",
+   "brief": "A curious high trill.",
+   "file": "sound/creature.mp3",
+   "width": 0,
+   "height": 0,
+   "seconds_min": 0.1,
+   "seconds_max": 2,
+   "loop": false,
+   "format": "MP3 or OGG",
+   "source": null,
+   "credit": null,
+   "rights": null,
+   "cue": "creature"
   }
  ]
 }

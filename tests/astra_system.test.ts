@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeWorld,person,pass,doIt,refuses,allScreens,fresh} from './util.ts';
+import {build} from '../src/screens.ts';
+import {Art} from '../src/art.ts';
+import {HOUR} from '../src/world.ts';
+import {learn} from '../src/ship.ts';
+test('board positions, chain, shift deliveries and real stores',()=>{
+  const {w,c}=makeWorld(),me=person(w,'governor'),b=w.need('planet',me.planet),point=b.point;
+  for(const g of w.D.goods())b.stock[g]=5000;
+  const show=(q:any)=>build({w,me,art:new Art(w.D,'art'),q},'system').panels.find((p:any)=>p.k==='system').nodes;
+  const nodes=show({row:'mine'}),lane=nodes.find((x:any)=>x.kind==='lane');
+  assert.equal(lane.state,'no');assert.ok(nodes.find((x:any)=>x.id===b.id).state!=='no');
+  const install=(row:string,site:string)=>doIt(w,me,'site_build',{row,site,point,base:b.id});
+  const mine=nodes.find((x:any)=>x.kind==='belt'&&x.state!=='no');
+  install('mine',mine.id);pass(w,c,HOUR);install('haul',b.id);pass(w,c,2*HOUR);
+  const before=b.stock[mine.ore];pass(w,c,6*HOUR);assert.ok(b.stock[mine.ore]>before);
+  install('turret',lane.id);pass(w,c,4*HOUR);install('sensor',lane.id);pass(w,c,6*HOUR);install('yard',b.id);pass(w,c,12*HOUR);
+  assert.equal(w.where('installation',x=>x.ready).length,5);
+  refuses(()=>install('mine',lane.id),/ore site/);
+});
+test('sites explain unsuitable terrain and independent traffic',()=>{
+  const {w}=makeWorld(),me=person(w,'governor'),p=w.need('planet',me.planet);
+  w.tx(()=>w.add('ship',{point:p.point,name:'Haulier',npc:'trader',side:'free',hull:'scout'}));
+  const c={w,me,art:new Art(w.D,'art'),q:{row:'mine'}};
+  const json=JSON.stringify(build(c,'system'));
+  assert.match(json,/Independent trader/);assert.match(json,/Mines go on rock/);
+  assert.doesNotMatch(json,/"owner":"free"|"detail":"player"|\["·",/);
+});
+test('the last board is a snapshot and never contains a secret buoy',()=>{
+  const {w}=makeWorld(),me=person(w),s=w.need('ship',me.ship),point=s.point;
+  const board=(point:string)=>JSON.stringify(build({w,me,q:{point},art:new Art(w.D,'art')},'system'));
+  w.tx(()=>{w.add('buoy',{secret:true,point,player:me.id});learn(w,me,point);});
+  assert.ok(!board(point).includes('Signal buoy'));
+  const other=person(w);s.point=w.all('point')[2].id;
+  w.need('ship',other.ship).name='Unseen newcomer';
+  assert.match(board(point),/Last sighting/);assert.doesNotMatch(board(point),/Unseen newcomer/);
+  assert.match(board('bogus'),/No sighting/);
+  assert.ok(JSON.stringify(allScreens(w,me.id).home).includes('System board'));
+});

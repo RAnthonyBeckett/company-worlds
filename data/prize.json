@@ -1,0 +1,15 @@
+{
+  "name": "Prize desk",
+  "copy": "Copied log",
+  "intel": "Their book is in the company files. Mind the dates.",
+  "turn": "Land flagged freight and loose stolen gear",
+  "claim": "Collect",
+  "dock": "Dock at a company holding first.",
+  "none": "Nothing to unload.",
+  "done": "The quartermaster has found room.",
+  "strike": "Intercept shipping",
+  "warning": "A real fight. You lose starter protection. A kill costs standing.",
+  "no": "The desk is closed.",
+  "gear": "Company locker",
+  "help": "Intercept a rival ship here. Take freight in battle to copy its log. Unfit stolen gear and dock at a company holding to unload."
+}

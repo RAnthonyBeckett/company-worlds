@@ -53,7 +53,7 @@ function settleHand(w: World, t: Rec, me: Rec) { const h = t.hands[me.id]; if (!
 export { face, total, bjMay };
 // Nobody holds a seat for ever, and leaving the building ends the game.
 on('hour', w => { for (const t of w.all('table')) for (const id of [...t.seats]) { const me = w.get('player', id); if (!me || idle(w, me) > T(w).stake.idle_minutes * MIN) { if (me) up(w, me); else t.seats = t.seats.filter((x: string) => x !== id); } } });
-on('order', (w, { player: me, name }) => { if (['travel', 'undock', 'leave'].includes(name)) up(w, me); });
+on('order', (w, { player: me, name }) => { if (['travel', 'dock', 'undock', 'leave'].includes(name)) up(w, me); });
 
 // ---- the bar
 /** Rumours are always true, and point at something that is really there. */

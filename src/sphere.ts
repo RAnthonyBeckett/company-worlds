@@ -71,8 +71,11 @@ export function boom(w: World, c: Rec, size: 'shipment' | 'stockpile' | 'stage',
 /** Puts part of what was taken into the holds of the ones who took it. The rest burned. */
 export function carryOff(w: World, lost: Record<string, number>, who: Rec[]): number { let n = 0; for (const me of who) { const s = shipOf(w, me); if (!s) continue; for (const g of Object.keys(lost).sort((a, b) => w.D.good(b).price - w.D.good(a).price)) { const q = Math.min(Math.floor(lost[g] * S(w).steal_share / who.length), room(w, s)); if (q > 0) { addCargo(s, g, q, 0, true); n += q; } } } return n; }
 /** A raid won on a place beside the works reaches the yard as well. Losing the main station costs far more. */
-on('raided', (w, { place, goal, players, victim, point, npc }) => {
-  if (goal === 'protection') return; const c = w.get('company', place.company) && worksOf(w, w.get('company', place.company))?.point === point ? w.get('company', place.company) : victim && company(w, victim), p = c && worksOf(w, c); if (!p || p.point !== point) return;
+on('raided', (w, { place, goal, players, victim, point, npc, defendingCompany }) => {
+  if (goal === 'protection') return; // Ownership may already have changed in the siege result.
+  const c = defendingCompany !== undefined ? w.get('company',defendingCompany) :
+    w.get('company',place.company) ?? company(w,victim);
+  const p = c && worksOf(w, c); if (!p || p.point !== point) return;
   const big = place.id === p.place_station && goal !== 'sack', lost = burn(w, p, big ? S(w).raid_burns_station : S(w).raid_burns, `${players?.length ? players.map((x: Rec) => x.name).join(' and ') : npc ?? 'Raiders'} at ${place.name}`), n = Math.round(Object.values(lost).reduce((a, b) => a + b, 0)); if (n < 1) return;
   const took = carryOff(w, lost, players ?? []); boom(w, c!, big ? 'stage' : 'stockpile', players ?? []); alertCompany(w, c!.id, `The raid on ${place.name} reached the yard. ${n.toLocaleString('en-US')} materials are gone.`, { kind: 'danger', screen: worksScreen(c!, w) }); for (const m of players ?? []) alert(w, m.id, `${n.toLocaleString('en-US')} materials went up at their works.${took ? ` You got away with ${took.toLocaleString('en-US')}.` : ''}`, { kind: 'good', screen: 'raid' });
 });
@@ -87,6 +90,12 @@ order('pay_attack', (w, me, a) => {
   const have = Object.values(f.paid as Record<string, number>).reduce((x, y) => x + y, 0), n = Math.min(Math.round(Number(a.amount)), f.price - have); if (!(n >= 1)) refuse('Put some money in.'); spend(w, me, n, 'Paid to people with no names'); f.paid[me.id] = (f.paid[me.id] ?? 0) + n; if (have + n < f.price) return `They took it. ${cr(f.price - have - n)} more and they will move. Your name stays out of it.`; f.state = 'waiting'; return 'That is enough. They will wait until somebody is home to see it coming. Your name stays out of it.';
 });
 const refundAll = (w: World, f: Rec) => { for (const [id, n] of Object.entries(f.paid as Record<string, number>)) { const p = w.get('player', id); if (p) { earn(w, p, n, 'Returned by people with no names'); alert(w, id, 'The job you paid for never happened. Your money is back.', { screen: 'news' }); } } w.drop('fund', f.id); };
+// The 'before' key cannot accept contributions once Anchor starts.
+on('sphere_stage_start',(w,{company:c,stage})=>{
+  if(stage!==1) return;
+  const f=fundFor(w,c,'before');
+  if(f?.state==='open') refundAll(w,f);
+});
 /** The clock starts when a member shows up, once, and is the same for everybody. */
 function stir(w: World, me: Rec) {
   const c = company(w, me); if (!c) return; const f = w.find('fund', f => f.company === c.id && f.state === 'waiting'); if (!f) return; const p = worksOf(w, c), h = homeSystem(w, c); if (!h) return; f.state = 'coming'; f.ends_at = w.now() + S(w).attack_hours * HOUR; f.point = p?.point ?? h.station.point; f.strength = S(w).attack_strength_base + S(w).attack_strength_per_stage * (p?.kind === 'sphere' ? stepRow(w, p.step).to : 0); w.job('paid_attack', f.ends_at, { fund: f.id });

@@ -1,4 +1,5 @@
 // The HUD. One renderer for every screen: the host sends plain panels, this draws them and sends orders back.
+import { drawSystem } from './system.js';
 import { effect, tune } from './sound.js';
 import { drawBuild } from './build.js';
 import { slotPanels } from './slots.js';
@@ -10,6 +11,8 @@ const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as HTMLEle
 const app = $('#app');
 let F: Any = null, S: Any = null, at = { id: 'home', q: {} as Any }, lastScreen = '', lastFrame = '', skew = 0, shift = 0, cueSeen: number | null = null, alertSeen: number | null = null, urgentSeen = '', es: EventSource | null = null, busy = false, playing: null | (() => void) = null, homeSlot: Any = null;
 const drafts = new Map<string, Any>(), openAsk = new Set<string>();
+import { ReelBalance } from './reel_balance.js';
+const reels=new ReelBalance();
 const mapView = { x: 0, y: 0, z: 0 };
 
 function h(tag: string, a: Any = {}, ...kids: Any[]): Any {
@@ -82,13 +85,13 @@ function pickCalm(on: boolean) { try { localStorage.setItem(calmKey(), on ? '1' 
 let before: Any = null;
 const mid = (sel: string): [number, number] => { const r = $(sel)?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : [innerWidth / 2, 60]; };
 /** Trouble that is still running: a fight, or any danger with a clock on it. A friend calling for help is not your own trouble. */
-const threatened = () => ['battle', 'ground'].includes(F.urgent?.screen) || F.alerts.some((a: Any) => a.kind === 'danger' && a.ends_at > uniNow() && !String(a.key ?? '').startsWith('call-'));
+const threatened = () => !!F.urgent?.q?.pinned || ['battle', 'ground'].includes(F.urgent?.screen) || F.alerts.some((a: Any) => a.kind === 'danger' && a.ends_at > uniNow() && !String(a.key ?? '').startsWith('call-'));
 const strength = (f: Any) => Object.fromEntries((f.gauges ?? []).filter((g: Any) => ['Shields', 'Hull'].includes(g.label)).map((g: Any) => [g.label, g.value / (g.max || 1)]));
 function react(fresh: Any[]) {
-  const was = before, now = { name: F.name, credits: F.credits, level: F.level, seat: F.seat, thing: F.picture.name, strength: strength(F), threat: threatened() }; before = now;
+  const was = before, now = { name: F.name, credits: reels.show(F.credits), level: F.level, seat: F.seat, thing: F.picture.name, strength: strength(F), threat: threatened() }; before = now;
   if (!was || was.name !== now.name) { red(now.threat); return; }
   const hurt = was.seat === now.seat && was.thing === now.thing && Object.entries(now.strength).some(([k, v]) => (v as number) < (was.strength[k] ?? 0) - 0.004), bad = fresh.find(a => a.kind === 'danger'), done = fresh.find(a => a.kind === 'good' && /\b(finished|done|now tier)\b/i.test(a.text)), short = (s: string) => s.split(/[.:](?:\s|$)/)[0].slice(0, 70);
-  if (hurt) hit(); if (now.threat) red(true); else if (hurt || bad) red(true, 6); else if (was.threat) red(false);
+  if (hurt) hit(); if (now.threat) red(true); else if (was.threat) red(false); else if (hurt || bad) red(true, 6);
   if (now.level > was.level) { flare(); say(`Level ${now.level}`); } else if (now.threat && !was.threat) say(fresh.some(a => a.kind === 'danger' && /attack/i.test(a.text)) ? 'Under attack' : 'Battle stations'); else if (hurt) say('We are hit'); else if (bad) say(short(bad.text)); else if (done) { say(short(done.text)); burst(innerWidth / 2, innerHeight * .24, 70, '150,255,190', 7); }
   if (now.credits > was.credits) burst(...mid('#credits'), 40, '150,255,190', 5);
 }
@@ -135,17 +138,28 @@ const music = () => tune(F?.settings?.sound && at.id === 'casino' ? F.sounds?.['
 // ---- talking to the host
 async function load(open = false): Promise<void> {
   const want = JSON.stringify(at), r = await call(`/api/state?screen=${at.id}&q=${encodeURIComponent(JSON.stringify(at.q))}${open ? '&open=1' : ''}`).catch(e => { if (e.status === 401) { F = null; gate(); } else toast(e.message, true); return null; });
-  if (!r || want !== JSON.stringify(at)) return; F = r.frame; S = r.screen; skew = F.clock.now - Date.now(); shift = F.clock.real - F.clock.now;
+  if (!r || want !== JSON.stringify(at)) return;
+  reels.update(S,r.screen,F,r.frame);
+  const notice=r.frame.soundNotice;
+  if(F&&notice&&notice.n!==F.soundNotice?.n)sound(notice.key);
+  F = r.frame; S = r.screen; skew = F.clock.now - Date.now(); shift = F.clock.real - F.clock.now;
   if (!$('#hud')) shell(); if (open && r.clips.length && at.id === 'home') homeSlot = r.clips[0]; if (!homeSlot && at.id === 'home') homeSlot = r.clips[0] ?? null;
-  if (isCalm() !== wantsCalm()) setCalm(wantsCalm()); look(S.panels.some((p: Any) => p?.k === 'build' && p.scene === 'planet') ? { ...F.outside, planet: null } : F.outside ?? {}); await tipsIn; drawFrame(); music(); const u = F.urgent ? JSON.stringify(F.urgent) : ''; if (u && u !== urgentSeen) { urgentSeen = u; if (at.id !== F.urgent.screen) { at = { id: F.urgent.screen, q: F.urgent.q ?? {} }; sound('danger'); return load(true); } } urgentSeen = u;
+  if (isCalm() !== wantsCalm()) setCalm(wantsCalm()); look(S.panels.some((p: Any) => p?.k === 'build' && p.scene === 'planet') ? { ...F.outside, planet: null } : F.outside ?? {}); await tipsIn; drawFrame(); music(); const u = F.urgent ? JSON.stringify(F.urgent) : ''; if(F.urgent?.q?.pinned){
+    playing?.();
+    if(at.id!=='event'||at.q.id!==F.urgent.q.id){at={id:'event',q:F.urgent.q};return load(true);}
+    if(urgentSeen!==u) $('#screen').scrollTop=0;
+    open=false;
+  }
+  if (u && u !== urgentSeen) { urgentSeen = u; if (at.id !== F.urgent.screen) { at = { id: F.urgent.screen, q: F.urgent.q ?? {} }; sound('danger'); return load(true); } } urgentSeen = u;
   const first = alertSeen === null, fresh = F.alerts.filter((a: Any) => a.n > (alertSeen ?? 0)); alertSeen = Math.max(alertSeen ?? 0, ...F.alerts.map((a: Any) => a.n ?? 0)); react(first ? [] : fresh); if (!first) for (const a of fresh.filter((a: Any) => a.kind === 'good').slice(0, 2).reverse()) toast(a.text, false, true);
-  if (cueSeen === null) cueSeen = F.cue?.n ?? 0; else if (F.cue && F.cue.n !== cueSeen) { cueSeen = F.cue.n; play(F.cue.clip); }
+  if (F.urgent?.q?.pinned) cueSeen=F.cue?.n??0;
+  else if (cueSeen === null) cueSeen = F.cue?.n ?? 0; else if (F.cue && F.cue.n !== cueSeen) { cueSeen = F.cue.n; play(F.cue.clip); }
   if (open && at.id !== 'home') { drawScreen(true); if (!at.q.list && !S.panels.some((p: Any) => p?.k === 'build')) await play(r.clips); } else drawScreen(open); // the build picture is not covered by a clip
 }
 async function open(id: string, q: Any = {}) { if (id !== at.id) { drafts.clear(); openAsk.clear(); } at = { id, q }; playing?.(); sound('open'); await load(true); }
 async function order(name: string, args: Any, key = '', quiet = false): Promise<boolean> {
   if (busy) return false; busy = true; const from = at, had = F.credits; // a menu click while the order or its clip runs replaces at, and wins
-  try { const r = await call('/api/order', { name, args }); sound('click'); if (key) for (const k of [...drafts.keys()]) if (k.startsWith(key)) drafts.delete(k); openAsk.clear(); if (r.msg && name !== 'drill') toast(r.msg); if (r.clip?.length && !quiet && at === from) await play(r.clip); if (at === from && r.open && (r.open !== at.id || r.q)) { at = { id: r.open, q: r.q ?? {} }; drafts.clear(); } lastScreen = ''; await load(); if (F && from.id === 'casino' && name !== 'spin' && F.credits !== had) sound(F.credits > had ? 'win' : 'chips'); return true; }
+  try { const r = await call('/api/order', { name, args }); sound(name==='site_build'?'placement':['commission_watch','watch_order'].includes(name)?'fleet_order':'click'); if(name==='hud_reset'||name==='hud_colour'||name==='hud_layout') drafts.clear(); if (key) for (const k of [...drafts.keys()]) if (k.startsWith(key)) drafts.delete(k); openAsk.clear(); if (r.msg && name !== 'drill') toast(r.msg); if (r.clip?.length && !quiet && at === from) await play(r.clip); if (at === from && r.open && (r.open !== at.id || r.q)) { at = { id: r.open, q: r.q ?? {} }; drafts.clear(); } lastScreen = ''; await load(); if (F && from.id === 'casino' && name !== 'spin' && F.credits !== had) sound(F.credits > had ? 'win' : 'chips'); return true; }
   catch (e: Any) { toast(e.message, true); return false; } finally { busy = false; }
 }
 function listen() { es?.close(); es = new EventSource('/api/events'); let t = 0; es.onmessage = () => { clearTimeout(t); t = window.setTimeout(() => { if (!busy) load(); }, 120); }; }
@@ -157,17 +171,35 @@ function shell() { homeSlot = null; lastFrame = lastScreen = ''; app.replaceChil
 function applySkin(s: Any, text = 100) { const r = document.documentElement.style; for (const [k, v] of Object.entries(s.colours)) r.setProperty('--' + k, v as string); r.setProperty('--font', s.font); r.setProperty('--scale', String(text / 100)); for (const k of ['backdrop', 'panel', 'button', 'gauge']) r.setProperty('--art-' + k, s.art?.[k] ? `url("${s.art[k]}")` : 'none'); document.body.dataset.shape = s.shape; document.body.dataset.skin = s.id; }
 function drawFrame() {
   const { clock, ...rest } = F, k = JSON.stringify([rest, clock.paused, at.id]); if (k === lastFrame) return; const fresh = lastFrame && F.alerts[0] && !lastFrame.includes(`"n":${F.alerts[0].n},`); lastFrame = k; if (fresh) sound(F.alerts[0].kind === 'danger' ? 'danger' : 'alert');
-  applySkin(F.skin, F.settings.text); const held = (document.activeElement as Any)?.closest?.('#top,#left,#right,#bottom') ? (document.activeElement as Any).dataset.key : null, st = (a: string, b: Any, c = '', id: Any = null) => tipped(h('div', { class: 'stat ' + c }, h('span', {}, a), roll(h('span', { class: 'num', id }), `top.${a}`, String(b))), a, null, 'top');
-  $('#top').replaceChildren(h('div', { class: 'who' }, h('div', { class: 'avatar' }, mini([F.avatar], F.name)), h('div', {}, h('b', {}, F.name), h('span', { class: 'dim' }, `${F.title}${F.company ? ', ' + F.company : ''}`, F.logo ? h('img', { class: 'crest', src: F.logo, alt: `${F.company} logo` }) : null))), st('Credits', F.credits.toLocaleString('en-US'), '', 'credits'), ...(F.debt ? [st('You owe', '▼ ' + F.debt.toLocaleString('en-US'), 'debt')] : []), st('Alignment', `${F.alignment > 0 ? '+' : ''}${F.alignment}`), st('Trust', F.trust), tipped(h('div', { class: 'stat lv' }, h('span', {}, `Level ${F.level}`), h('div', { class: 'track' }, h('i', { 'data-w': `climb.${F.level}`, 'data-v': Math.round(F.climb.value / F.climb.max * 100) }))), 'Level', null, 'top'), tipped(h('div', { class: 'stat' }, h('span', {}, 'Where'), h('span', {}, F.place)), 'Where', null, 'top'), h('div', { class: 'stat push' }, h('span', {}, `${F.game}: ${F.universe}`), h('span', { id: 'clock', class: 'num' }, dayText())), h('button', { 'data-key': 'top.sound', 'aria-pressed': F.settings.sound ? 'true' : 'false', onclick: () => order('settings', { sound: !F.settings.sound }) }, F.settings.sound ? 'Sound on' : 'Sound off'), h('button', { onclick: async () => { await call('/api/logout', {}); es?.close(); F = null; gate(); } }, 'Sign out'));
+  applySkin(F.skin, F.settings.text);
+  const hud=$('#hud');hud.classList.toggle('swapSides',!!F.layout?.swap);
+  hud.style.setProperty('--menuWidth',(F.layout?.left??13.6)+'rem');hud.style.setProperty('--alertWidth',(F.layout?.right??16.5)+'rem'); const held = (document.activeElement as Any)?.closest?.('#top,#left,#right,#bottom') ? (document.activeElement as Any).dataset.key : null, st = (a: string, b: Any, c = '', id: Any = null) => tipped(h('div', { class: 'stat ' + c }, h('span', {}, a), roll(h('span', { class: 'num', id }), `top.${a}`, String(b))), a, null, 'top');
+  $('#top').replaceChildren(h('div', { class: 'who' }, h('div', { class: 'avatar scope' }, mini([F.avatar], F.name)), h('div', {}, h('b', {}, F.name), h('span', { class: 'dim' }, `${F.title}${F.company ? ', ' + F.company : ''}`, F.logo ? h('img', { class: 'crest', src: F.logo, alt: `${F.company} logo` }) : null))), st('Credits', (reels.show(F.credits)).toLocaleString('en-US'), '', 'credits'), ...(F.debt ? [st('You owe', '▼ ' + F.debt.toLocaleString('en-US'), 'debt')] : []), st('Alignment', `${F.alignment > 0 ? '+' : ''}${F.alignment}`), st('Trust', F.trust), tipped(h('div', { class: 'stat lv' }, h('span', {}, `Level ${F.level}`), h('div', { class: 'track' }, h('i', { 'data-w': `climb.${F.level}`, 'data-v': Math.round(F.climb.value / F.climb.max * 100) }))), 'Level', null, 'top'), tipped(h('div', { class: 'stat' }, h('span', {}, 'Where'), h('span', {}, F.place)), 'Where', null, 'top'), h('div', { class: 'stat push' }, h('span', {}, `${F.game}: ${F.universe}`), h('span', { id: 'clock', class: 'num' }, dayText())), h('button', { 'data-key': 'top.sound', 'aria-pressed': F.settings.sound ? 'true' : 'false', onclick: () => order('settings', { sound: !F.settings.sound }) }, F.settings.sound ? 'Sound on' : 'Sound off'), h('button', { onclick: async () => { await call('/api/logout', {}); es?.close(); F = null; gate(); } }, 'Sign out'));
   $('#left').replaceChildren(...F.buttons.map((b: Any) => h('button', { 'aria-current': at.id === b.id ? 'page' : null, 'data-key': 'nav.' + b.id, disabled: !!b.off, title: b.off ?? null, onclick: () => open(b.id) }, b.name, b.off ? h('span', { class: 'why' }, b.off) : null)));
-  F.buttons.forEach((b: Any, i: number) => { if (!b.off) tipped($('#left').children[i], b.name, { title: b.name, text: b.text }, 'nav'); });
+  if(!F.buttons.some((b:Any)=>b.id==='help'))$('#left').append(h('button',{class:'hudDoor',onclick:()=>open('hud')},F.hudName));
+  F.buttons.forEach((b: Any, i: number) => { if(b.id==='help'&&at.id==='hud')$('#left').children[i].classList.add('hudDoor'); if (!b.off) tipped($('#left').children[i], b.name, { title: b.name, text: b.text }, 'nav'); });
   $('#right').replaceChildren(h('h3', {}, 'Alerts'), ...(F.alerts.length ? F.alerts.map((a: Any) => h('div', { class: 'alert ' + a.kind }, h('div', { class: 'tag' }, `${{ info: 'Note', good: '✓ Good', warn: '! Careful', danger: '!! Danger' }[a.kind as string]}, ${local(a.t)}`), a.text, a.ends_at ? h('div', { class: 'num' }, 'Time left: ', h('span', { 'data-until': a.ends_at }, left(a.ends_at))) : null, a.screen ? h('div', {}, h('button', { onclick: () => open(a.screen, a.q ?? {}) }, 'Open')) : null)) : [h('p', { class: 'dim' }, 'All quiet.')]));
   const g = (x: Any) => { const v = Math.round(Math.min(1, Math.max(0, x.value / (x.max || 1))) * 100), low = x.full_is_bad ? v >= 95 : v < 25; const text = h('span', { class: 'num' }); roll(text, `gauge.${x.label}`, String(x.text)); return tipped(h('div', { class: 'gauge' + (low ? ' low' : '') }, h('div', { class: 'ring', role: 'img', 'aria-label': `${x.label} ${x.text}`, 'data-w': `gauge.${F.seat}.${x.label}`, 'data-v': v, 'data-dial': 1 }, sv('svg', { viewBox: '0 0 78 78' }, sv('circle', { class: 'tick', cx: 39, cy: 39, r: 38 }), sv('circle', { class: 'back', cx: 39, cy: 39, r: 32 }), sv('circle', { class: 'val', cx: 39, cy: 39, r: 32, pathLength: 100 })), text), `${low ? '! ' : ''}${x.label}`), x.label, x.tip, 'gauge'); };
-  $('#bottom').replaceChildren(h('div', { class: 'own' }, mini(F.picture.layers, F.picture.name), h('div', { class: 'dmg' }, F.picture.damage > 0 ? `Damage ${F.picture.damage}%` : 'No damage')), h('div', { class: 'gauges' }, F.gauges.map(g)), h('div', { class: 'quick' }, F.buttons.filter((b: Any) => ({ ship: ['market', 'map', 'scan', 'missions'], planet: ['planet', 'industry', 'people', 'defence'], station: ['station', 'docking', 'modules', 'sysdef'] } as Any)[F.seat].includes(b.id)).map((b: Any, i: number) => h('button', { disabled: !!b.off, onclick: () => open(b.id) }, b.name))), localMap());
+  $('#bottom').replaceChildren(h('div', { class: 'own' }, mini(F.picture.layers, F.picture.name), h('div', { class: 'dmg' }, F.picture.damage > 0 ? `Damage ${F.picture.damage}%` : 'No damage')), h('div', { class: 'gauges' }, F.gauges.map(g)), h('div', { class: 'quick' }, F.quick.map((b: Any, i: number) => h('button', { disabled: !!b.off, onclick: () => open(b.id) }, b.name))), localMap());
   settle($('#top')); settle($('#bottom')); if (held) (document.querySelector(`[data-key="${CSS.escape(held)}"]`) as Any)?.focus({ preventScroll: true }); keepTip();
 }
 function localMap() { const L = F.local, R = Math.max(12, ...L.points.map((p: Any) => Math.hypot(p.x - L.x, p.y - L.y))) * 1.25; return sv('svg', { id: 'local', class: 'map', viewBox: `${L.x - R * 1.5} ${L.y - R} ${R * 3} ${R * 2}`, style: 'height:6.2rem', role: 'img', 'aria-label': 'Nearby points' }, L.points.filter((p: Any) => !p.here).map((p: Any) => sv('line', { class: 'lane', x1: L.x, y1: L.y, x2: p.x, y2: p.y })), L.points.map((p: Any) => sv('circle', { class: `pt known ${p.here ? 'here' : ''}`, cx: p.x, cy: p.y, r: R / 14, onclick: () => open('map', { sel: p.n }) })), L.points.map((p: Any) => { const t = sv('text', { x: p.x + R / 10, y: p.y - R / 14, style: `font-size:${R / 6}px` }); t.textContent = p.name ?? p.n; return t; })); }
 
+// Home bearing scale. Its reference marks carry no contact or route information.
+function bearingScale() {
+  const ticks = Array.from({length:120},(_,i) =>
+    sv('path',{transform:'rotate('+i*3+')',d:'M0 -185v'+(i%10===0?16:i%5===0?10:5)}));
+  const labels = Array.from({length:12},(_,i) =>
+    sv('text',{transform:'rotate('+i*30+') translate(0 -198) rotate('+(-i*30)+')'},String(i*30).padStart(3,'0')));
+  return sv('svg', {class:'bearing',viewBox:'-390 -218 780 436','aria-hidden':true},
+    sv('g',{fill:'none',stroke:'currentColor'},
+      sv('circle',{r:186}),sv('circle',{r:164,opacity:.5}),ticks,
+      sv('ellipse',{rx:328,ry:85,transform:'rotate(-18)',opacity:.68}),
+      sv('path',{d:'M-367 0H-154M154 0H367M0 -154V-28M0 28V154',opacity:.65,'stroke-dasharray':'2 5'}),
+      sv('circle',{r:30,'stroke-dasharray':'2 4'}),
+      sv('path',{d:'M-44 0h33M11 0h33M0 -17v10M0 7v10M-8 -159L0 -147 8 -159Z','stroke-width':2})),
+    sv('circle',{cx:273,cy:-126,r:4,fill:'currentColor'}),labels);
+}
 // ---- the screen
 let freshT = 0;
 const calmPanel = () => h('section', { class: 'panel' }, h('h3', {}, 'Movement'), h('div', { class: 'field' }, h('label', { for: 'calm' }, 'Calm'), h('input', { id: 'calm', type: 'checkbox', 'data-key': 'calm', checked: isCalm(), onchange: (e: Any) => pickCalm(e.target.checked) }), h('span', { class: 'hint' }, 'Stops the shaking, sparks, sweeps and the moving sky. Kept in this browser, for you only.')));
@@ -176,7 +208,15 @@ function drawScreen(top = false) {
   const box = $('#screen'), scroll = top ? 0 : box.scrollTop, act = document.activeElement as Any, fk = act?.dataset?.key, sel = fk && act.selectionStart !== undefined ? [act.selectionStart, act.selectionEnd] : null;
   const draw = (first: boolean) => S.panels.map((p: Any, i: number) => (!!p?.first === first ? panel(p, `${at.id}.${i}.${p?.title ?? ''}`, true) : null)).filter(Boolean);
   const kept = at.id === 'home' && homeSlot ? box.querySelector(`#stage[data-slot="${CSS.escape(homeSlot.id)}"]`) as Any : null; // the clip keeps running while the numbers change
-  box.replaceChildren(h('header', {}, h('h2', {}, S.title), at.id === 'home' ? null : h('button', { 'aria-label': 'Close and go home', onclick: () => open('home') }, 'X')), ...draw(true), ...(at.id === 'home' && homeSlot ? [kept ?? h('div', { id: 'stage', 'data-slot': homeSlot.id }, inside(homeSlot, { loop: true }))] : []), ...draw(false));
+  box.classList.toggle('bridgeHome',at.id==='home');
+  box.replaceChildren(h('header', {}, h('h2', {}, S.title), at.id === 'home' ? null : h('button', { 'aria-label': 'Close and go home', onclick: () => open('home') }, 'X')), ...(at.id === 'home' ? [kept ?? h('div', { id: 'stage', 'data-slot': homeSlot?.id },
+    homeSlot && (homeSlot.url || homeSlot.still) ? inside(homeSlot, { loop: true }) : null,
+    bearingScale(),h('button', {class:'boardDoor','data-key':'boardDoor',onclick:()=>open('system')}, S.boardTitle))] : []), ...draw(true), ...draw(false));
+  const chart=box.querySelector('.k-system');
+  if(chart){
+    const details=h('div',{class:'siteDesk'},Array.from(box.querySelectorAll(':scope > .panel:not(.k-system)')));
+    box.append(h('div',{class:'systemLayout'},chart,details),chart.querySelector('.siteList')!);
+  }
   if (at.id === 'help' && at.q.tab === 'settings') box.querySelector('.panel.k-form')?.after(calmPanel());
   if (top) { box.classList.remove('fresh'); void box.offsetWidth; box.classList.add('fresh'); clearTimeout(freshT); freshT = window.setTimeout(() => box.classList.remove('fresh'), 1100); } settle(box); keepTip();
   kept?.querySelector('video')?.play().catch(() => {});
@@ -184,6 +224,8 @@ function drawScreen(top = false) {
 }
 function redraw() { if (!F) return redrawJoin(); lastScreen = ''; drawScreen(); }
 const PANELS: Record<string, (p: Any, k: string) => Any> = {
+  signal: p => h('div',{class:'transmission'},h('div',{class:'pic scope'},mini([p.face].filter(Boolean),p.name,true)),
+    h('div',{},h('strong',{},p.name),p.lines.map((l:string)=>h('p',{},l)))),
   text: p => (p.lines ?? []).map((l: string) => h('p', {}, l)),
   stats: (p, k) => [h('dl', { class: 'stats' }, p.items.map(([a, b, tip]: Any) => tipped(h('div', {}, h('dt', {}, a), typeof b === 'string' || typeof b === 'number' ? roll(h('dd', { class: 'num' }), `${k}.${a}`, typeof b === 'number' ? b.toLocaleString('en-US') : b) : h('dd', { class: 'num' }, cell(b, ''))), a, tip, k))), p.note ? h('p', { class: 'hint' }, p.note) : null],
   bars: (p, k) => p.items.map((b: Any) => {
@@ -199,9 +241,18 @@ const PANELS: Record<string, (p: Any, k: string) => Any> = {
   pic: p => h('div', { class: 'pics' }, h('div', { class: 'big' }, mini(p.layers, p.name)), h('div', {}, h('b', {}, p.name), h('p', { class: 'dim' }, p.damage > 0 ? `Damage ${p.damage}%` : 'No damage'), (p.slots ?? []).map((s: string) => h('div', {}, '● ' + s)))),
   chat: (p, k) => [h('div', { class: 'chat', tabindex: 0 }, p.messages.map((m: Any) => h('p', {}, h('span', { class: 'dim num' }, local(m.t) + ' '), m.from ? h('b', {}, m.from + ': ') : null, m.text))), p.order ? form({ order: p.order, args: p.args, fields: [{ id: 'text', label: 'Say', type: 'text', value: '', wide: true, max_length: 500 }], submit: 'Send', clear: true }, k) : null],
   hand: p => p.hands.map((x: Any) => h('div', {}, h('p', {}, h('b', {}, x.name), x.note ? ' ' + x.note : ''), h('div', { class: 'hand' }, x.cards.map((c: string) => h('div', { class: `pc ${/[♥♦]/.test(c) ? 'red' : ''} ${c === '?' ? 'back' : ''}` }, c))))),
-  ...slotPanels({ h, acts, order: (name: string, args: Any) => order(name, args), pick: (q: Any) => { at = { id: at.id, q }; load(); }, sound }),
+  ...slotPanels({ h, acts, landed:n=>{if(reels.land(n)){lastFrame='';drawFrame();}}, order: (name: string, args: Any) => order(name, args), pick: (q: Any) => { at = { id: at.id, q }; load(); }, sound }),
   ...showing(h, mini, acts, local),
   slot: p => h('div', { id: 'stage' }, inside(p.slot, { loop: p.slot.loop })),
+  lookup: p => {
+    const W=p.words,q=p.query;
+    const field=h('input',{type:'search',value:q.find??'',placeholder:W.find,'aria-label':W.find});
+    const pick=(keys:string[],v:string)=>h('select',{},keys.map(key=>h('option',{value:key,selected:v===key},W[key])));
+    const side=pick(['any','buy','sell'],q.side), sort=pick(['near','recent'],q.sort);
+    return h('form',{class:'acts',onsubmit:(e:Event)=>{e.preventDefault();open('logbook',{find:field.value,side:side.value,sort:sort.value});}},
+      field,side,sort,h('button',{},W.search),h('button',{type:'button',onclick:()=>open('logbook')},W.all));
+  },
+  system: p => drawSystem(p,h,sv,(q:Any)=>open('system',q)),
   map: p => drawMap(p),
   race: p => { if (!p.wait && !p.over && raceHeard !== p.start) { if (uniNow() - p.start < p.leg_ms) sound('race_start'); raceHeard = p.start; } return drawRace(p, { h, now: uniNow, again: () => { if (!busy) load(); } }); },
   build: p => drawBuild(p, { h, left, open, now: uniNow, ask: confirmBox, order: (name, args) => order(name, args, '', true) }),
@@ -236,7 +287,7 @@ function input(f: Any, k: string, changed: () => void = () => {}): Any {
   const key = `${k}.${f.id}`, v = valOf(f, k), set = (x: Any) => { drafts.set(key, x); changed(); };
   if (f.type === 'select') { const s = h('select', { 'data-key': key, onchange: (e: Any) => set(e.target.value) }, f.options.map(([a, b]: Any) => h('option', { value: a, selected: String(a) === String(v) }, b))); return s; }
   if (f.type === 'check') return h('input', { type: 'checkbox', 'data-key': key, checked: !!v, onchange: (e: Any) => set(e.target.checked) });
-  if (f.type === 'avatar') return h('div', { class: 'avatars' }, f.options.map((o: Any) => h('button', { type: 'button', 'aria-pressed': o.id === v ? 'true' : 'false', onclick: () => { set(o.id); redraw(); } }, h('div', { class: 'pic' }, mini([o.slot], o.name, true)), o.name)));
+  if (f.type === 'avatar') return h('div', { class: 'avatars' }, f.options.map((o: Any) => h('button', { type: 'button', 'aria-pressed': o.id === v ? 'true' : 'false', onclick: () => { set(o.id); redraw(); } }, h('div', { class: 'pic scope' }, mini([o.slot], o.name, true)), o.name)));
   if (f.type === 'range') { const out = h('span', { class: 'out num' }, `${v}${f.unit ?? ''}`); return [h('input', { type: 'range', 'data-key': key, min: f.min, max: f.max, step: f.step ?? 1, value: v, oninput: (e: Any) => { out.textContent = `${e.target.value}${f.unit ?? ''}`; set(e.target.value); } }), out]; }
   if (f.type === 'area') return h('textarea', { 'data-key': key, rows: 3, cols: 50, maxlength: f.max_length ?? 2000, oninput: (e: Any) => set(e.target.value) }, v);
   return h('input', { type: f.type, 'data-key': key, min: f.min, max: f.max, step: f.type === 'number' ? f.step ?? 1 : null, maxlength: f.max_length, style: f.wide ? 'flex:1;min-width:14rem' : '', autocomplete: 'off', value: v, oninput: (e: Any) => set(e.target.value) });
@@ -257,7 +308,7 @@ function drawMap(p: Any): Any {
   for (const [a, b] of p.lanes) { const A = P.get(a), B = P.get(b); svg.append(sv('line', { class: 'lane' + (on.has([a, b].sort((x, y) => x - y).join()) ? ' on' : ''), x1: A[1], y1: A[2], x2: B[1], y2: B[2] })); }
   let drag: Any = null, moved = false;
   for (const [n, x, y, name, kind, f] of p.points) {
-    const g = sv('g', { onclick: () => { if (!moved) { at = { id: 'map', q: { ...p.query, sel: n, route: undefined, short: undefined } }; load(); } } }), big = kind && kind !== 'd';
+    const g = sv('g', { onclick: () => { if (!moved) { at = { id: 'map', q: { ...p.query, sel: n, route: undefined, short: undefined } }; load(true); } } }), big = kind && kind !== 'd';
     if (name) g.append(sv('circle', { class: 'halo', cx: x, cy: y, r: 4 })); if (f & 4) g.append(sv('circle', { class: 'hot', cx: x, cy: y, r: 3.4 })); if (n === p.sel || n === p.here) g.append(sv('circle', { class: 'ringed', cx: x, cy: y, r: 3 }));
     g.append(sv('circle', { class: `pt ${name ? 'known' : ''} ${f & 1 ? 'own' : ''} ${n === p.here ? 'here' : ''}`, cx: x, cy: y, r: big ? 2 : name ? 1.4 : 1 }), sv('circle', { cx: x, cy: y, r: 4, fill: 'transparent', style: 'cursor:pointer' }));
     if (big) { const t = sv('text', { class: 'mk', x, y: y + 0.95 }); t.textContent = kind; g.append(t); } if (name) { const t = sv('text', { x: x + 2.6, y: y - 1.6 }); t.textContent = `${n} ${name}${f & 2 ? ' ◆' : ''}${f & 8 ? ' ✕' : ''}${f & 16 ? ' ⚑' : ''}`; g.append(t); }
@@ -269,7 +320,17 @@ function drawMap(p: Any): Any {
   svg.addEventListener('pointermove', (e: PointerEvent) => { if (!drag) return; const k = mapView.z / svg.clientWidth, dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 4) { moved = true; mapView.x = drag.a - dx * k; mapView.y = drag.b - dy * k; vb(); } });
   for (const ev of ['pointerup', 'pointerleave']) svg.addEventListener(ev, () => { drag = null; });
   const pick = h('form', { class: 'acts', onsubmit: (e: Event) => { e.preventDefault(); const n = Number(drafts.get('map.pick')); if (P.has(n)) { mapView.x = P.get(n)[1]; mapView.y = P.get(n)[2]; at = { id: 'map', q: { ...p.query, sel: n } }; lastScreen = ''; load(); } else toast('There is no point with that number.', true); } }, h('label', {}, 'Point number '), input({ id: 'pick', type: 'number', min: 1, value: p.sel ?? '' }, 'map'), h('button', {}, 'Show'));
-  return [h('div', { class: 'map' }, svg, h('div', { class: 'tools' }, h('button', { 'aria-label': 'Closer', onclick: () => zoom(0.75) }, '+'), h('button', { 'aria-label': 'Further', onclick: () => zoom(1.33) }, '−'), h('button', { onclick: () => { const m = P.get(p.here); mapView.x = m[1]; mapView.y = m[2]; vb(); } }, 'Find me'))), h('p', { class: 'hint' }, 'R Republic port, I independent, J junkyard, S player station, ◆ contract, ✕ avoided, ⚑ marker, dashed ring: trouble seen'), pick];
+  const options = p.names.map(([name,n]:Any) => ({label:name+' · '+n,n}));
+  const field = h('input',{type:'search',list:'charts',placeholder:p.words.find,'aria-label':p.words.find,style:'width:min(24rem,100%)'});
+  const search = h('form',{class:'acts',onsubmit:(e:Event)=>{
+    e.preventDefault();
+    const term=field.value.trim().toLowerCase();
+    const hit=options.find((x:Any)=>x.label.toLowerCase()===term) ?? options.find((x:Any)=>term && x.label.toLowerCase().includes(term));
+    if(!hit) return toast(p.words.miss,true);
+    const pt=P.get(hit.n); mapView.x=pt[1]; mapView.y=pt[2];
+    open('map',{sel:hit.n});
+  }},field,h('datalist',{id:'charts'},options.map((x:Any)=>h('option',{value:x.label}))),h('button',{},p.words.show));
+  return [search,h('div', { class: 'map' }, svg, h('div', { class: 'tools' }, h('button', { 'aria-label': 'Closer', onclick: () => zoom(0.75) }, '+'), h('button', { 'aria-label': 'Further', onclick: () => zoom(1.33) }, '−'), h('button', { onclick: () => { const m = P.get(p.here); mapView.x = m[1]; mapView.y = m[2]; vb(); } }, 'Find me'))), h('p', { class: 'hint' }, 'R Republic port, I independent, J junkyard, S player station, ◆ contract, ✕ avoided, ⚑ marker, dashed ring: trouble seen'), pick];
 }
 
 // ---- joining
@@ -293,14 +354,43 @@ async function gate(err = '') {
 let redrawJoin: () => void = () => {};
 
 // ---- the host panel
-let hostKey = sessionStorage.getItem('host-key') ?? '', hostTab = 'universe';
+let hostKey = sessionStorage.getItem('host-key') ?? '', hostTab = 'universe', commanded = '';
 async function hostPage(err = '') {
   const css = await call('/api/start').catch(() => null); if (css) applySkin(css.skin); const H = hostKey ? await call('/api/host', undefined, { 'x-host-key': hostKey }).catch(e => { err = e.message; hostKey = ''; return null; }) : null;
   const shellBox = (...k: Any[]) => app.replaceChildren(h('div', { id: 'gate' }, h('main', { class: 'box' }, h('h1', {}, 'Host panel'), css ? h('p', { class: 'dim' }, css.game.title) : null, ...k, err ? h('p', { class: 'err' }, err) : null)));
   if (!H) { let v = ''; return shellBox(h('form', { onsubmit: (e: Event) => { e.preventDefault(); hostKey = v.trim(); sessionStorage.setItem('host-key', hostKey); hostPage(); } }, h('p', {}, 'The host key is in the window where the game was started.'), h('div', { class: 'field' }, h('label', { for: 'hk' }, 'Host key'), h('input', { id: 'hk', type: 'password', autocomplete: 'off', oninput: (e: Any) => { v = e.target.value; } })), h('button', { class: 'primary' }, 'Open'))); }
   const doit = async (name: string, args: Any = {}, ask = '') => { if (ask && !await confirmBox(ask, 'Yes')) return; try { const r = await call('/api/host', { name, args }, { 'x-host-key': hostKey }); toast(r.msg); hostPage(); } catch (e: Any) { toast(e.message, true); } }, T = (t: string, l: string) => h('button', { role: 'tab', 'aria-selected': hostTab === t ? 'true' : 'false', onclick: () => { hostTab = t; hostPage(); } }, l), tbl = (head: string[], rows: Any[]) => h('div', { class: 'wide' }, h('table', {}, h('thead', {}, h('tr', {}, head.map(x => h('th', {}, x)))), h('tbody', {}, rows.map(r => h('tr', {}, r.map((c: Any) => h('td', {}, c))))))); shift = Date.now() - H.universe.now;
   const face = (p: Any) => (p.pic ? [h('img', { class: 'face', src: p.pic, alt: '' }), p.name, ' ', h('button', { onclick: () => doit('drop_picture', { id: p.id }, `Take down the picture ${p.name} put up?`) }, 'Take picture down')] : p.name);
+  const D = H.controls, W = D.words;
+  const pick = (rows:Any[], selected?:string) => h('select',{},rows.map(r => h('option',{value:r.id,selected:r.id===selected},r.name)));
+  const button = (word:string, fn:()=>any) => h('button',{onclick:fn},word);
+  const row = (...children:Any[]) => h('div',{class:'acts'},...children);
   const V: Record<string, () => Any[]> = {
+    orders: () => {
+      const time = h('input',{type:'number',min:1,max:W.max_minutes,value:1,style:'width:7em'});
+      const unit = pick([{id:'1',name:W.minutes},{id:'1440',name:W.days}]);
+      const point = pick(D.points), kind = pick(D.kinds);
+      const chooseShip = pick(D.ships.map((s:Any)=>({...s,name:[s.name,s.at,s.manual?W.manual:W.traffic].join(' · ')})),commanded);
+      const actions = h('div');
+      function selectShip(){
+        commanded=chooseShip.value;
+        const s = D.ships.find((r:Any)=>r.id===commanded);
+        actions.replaceChildren();
+        if(!s || s.busy) return;
+        const exits = pick(s.exits), targets = pick(s.targets);
+        const send = (order:string) => doit('npc_order',{ship:s.id,order,point:exits.value,target:targets.value});
+        actions.append(row(button(W.hold,()=>send('hold')),button(W.auto,()=>send('auto')),exits,button(W.move,()=>send('move')),
+          s.targets.length ? [targets,button(W.attack,()=>send('attack'))] : null));
+      }
+      chooseShip.onchange=selectShip; selectShip();
+      return [row(time,unit,button(W.skip,()=>doit('skip',{minutes:Number(time.value)*Number(unit.value)},W.sure))),
+        D.characters.map((p:Any)=>h('details',{},h('summary',{},p.name),Object.keys(W.fields).filter(k=>p[k]!==undefined).map(k=>{
+          const v=k==='hull'?pick(D.hulls,p[k]):h('input',{type:'number',value:p[k],style:'width:10em',step:k==='trust'?0.1:1});
+          return row(h('label',{},W.fields[k],' ',v),button(W.apply,()=>v.value!=='' && doit('character',{player:p.id,[k]:k==='hull'?v.value:Number(v.value)})));
+        }),button(W.godLabel,()=>doit('god',{player:p.id},W.godAsk)))),
+        h('h3',{},W.add),row(kind,point,button(W.add,()=>doit('add_npc',{point:point.value,kind:kind.value}))),
+        h('h3',{},W.manual),chooseShip,actions,h('h3',{},W.history),D.history.map((e:Any)=>h('p',{},local(e.t),' · ',e.why))];
+    },
     universe: () => [h('p', {}, `${H.universe.name}: ${H.universe.points} points, ${H.players.length} players, ${H.universe.paused ? 'paused' : 'running'}.`), h('div', { class: 'acts' }, H.universe.paused ? h('button', { class: 'primary', onclick: () => doit('resume') }, 'Start the clock') : h('button', { onclick: () => doit('pause') }, 'Pause'), h('button', { onclick: () => doit('backup') }, 'Back up now')), h('h3', {}, 'Backups'), tbl(['File', 'Size', ''], H.backups.map((b: Any) => [b.file, `${Math.round(b.size / 1024)} KB`, h('button', { onclick: () => doit('restore', { file: b.file }, `Put the universe back to ${b.file}? Everything since then is undone. The current save is kept beside it.`) }, 'Restore')])), h('h3', {}, 'Start a new universe'), (() => { const n: Any = { name: '', size: 'medium', players: 12 }; return h('form', { onsubmit: (e: Event) => { e.preventDefault(); doit('new_universe', n, 'End this universe and make a new one? The old one is backed up first.'); } }, h('div', { class: 'field' }, h('label', {}, 'Name'), h('input', { oninput: (e: Any) => { n.name = e.target.value; } })), h('div', { class: 'field' }, h('label', {}, 'Size'), h('select', { onchange: (e: Any) => { n.size = e.target.value; } }, H.sizes.map((s: string) => h('option', { value: s, selected: s === n.size }, s)))), h('div', { class: 'field' }, h('label', {}, 'Players expected'), h('input', { type: 'number', value: 12, min: 1, max: 150, oninput: (e: Any) => { n.players = Number(e.target.value); } })), h('button', {}, 'Make it')); })()],
     players: () => [tbl(['Name', 'Role', 'Last seen', 'Credits', ''], H.players.map((p: Any) => [face(p), p.role, local(p.seen), p.credits.toLocaleString(), h('button', { class: 'danger', onclick: () => doit('remove', { player: p.id }, `Remove ${p.name} from this universe?`) }, 'Remove')])), h('h3', {}, 'Companies'), tbl(['Company'], H.companies.map((c: Any) => [face(c)])), h('h3', {}, 'Adverts, small ads and telegrams'), tbl(['Kind', 'Who', 'Says', ''], (H.ads ?? []).map((x: Any) => [x.kind, x.who, x.text, x.id ? h('button', { onclick: () => doit('drop_ad', { id: x.id }, 'Take this down?') }, 'Take it down') : '']))],
     population: () => [h('p', {}, 'Who else is out there, run by the computer. A change takes effect at once.'), tbl(['On the map now', ''], [...H.traffic, ['Worlds with their own people', H.worlds]]), h('h3', {}, 'Settings'), ...H.population.map((n: Any) => { let v = n.value; return h('form', { onsubmit: (e: Event) => { e.preventDefault(); doit('number', { path: n.path, value: v }); } }, h('div', { class: 'field' }, h('label', { for: n.path }, n.name), h('input', { id: n.path, type: 'number', min: n.min, max: n.max, step: n.step, value: n.value, oninput: (e: Any) => { v = Number(e.target.value); } }), h('button', {}, 'Set'), h('span', { class: 'hint' }, n.text))); })],
@@ -308,7 +398,7 @@ async function hostPage(err = '') {
     art: () => [h('p', {}, `${H.art.filter((a: Any) => a.filled).length} of ${H.art.length} slots filled. Drop a file with the right name in its folder and refresh.`), h('button', { onclick: () => doit('shot_list') }, 'Write the shot list again'), h('div', { class: 'items', style: 'margin-top:.8rem' }, [...H.art].sort((a, b) => b.notes.length - a.notes.length || Number(b.filled) - Number(a.filled)).map((a: Any) => h('div', { class: 'item' }, a.filled ? [h('b', {}, a.name), a.kind === 'sound' ? h('audio', { controls: true, src: a.url }) : h('div', { style: `aspect-ratio:${a.width}/${a.height}` }, a.kind === 'clip' ? h('video', { src: a.url, controls: true, preload: 'metadata' }) : h('img', { class: 'fill', src: a.url, loading: 'lazy', alt: a.name })), a.notes.length ? a.notes.map((n: string) => h('p', { class: 'err' }, n)) : h('p', { class: 'dim' }, '✓ Fits')] : h('div', { class: 'whole' }, card(a)))))],
     notes: () => [...H.notes.map((n: Any) => [h('h3', {}, n.title), n.text ? h('p', {}, n.text) : null, n.rows.length ? tbl(n.head, n.rows) : h('p', { class: 'dim' }, 'Nothing.')]), h('h3', {}, 'Faults set aside'), H.errors.length ? tbl(['When', 'Job', 'What happened'], H.errors.map((e: Any) => [local(e.t), e.kind, e.error])) : h('p', { class: 'dim' }, 'None.')],
   };
-  shellBox(h('div', { class: 'tabs', role: 'tablist' }, T('universe', 'Universe'), T('players', 'Players'), T('population', 'Population'), T('numbers', 'Numbers'), T('art', 'Art slots'), T('notes', 'Host notes')), h('div', { style: 'margin-top:1rem' }, ...V[hostTab]().flat()));
+  shellBox(h('div', { class: 'tabs', role: 'tablist' }, T('universe', 'Universe'), T('players', 'Players'), T('orders', W.tab), T('population', 'Population'), T('numbers', 'Numbers'), T('art', 'Art slots'), T('notes', 'Host notes')), h('div', { style: 'margin-top:1rem' }, ...V[hostTab]().flat()));
 }
 
 if (location.pathname === '/host') hostPage(); else load(true);
